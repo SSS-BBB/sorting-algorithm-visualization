@@ -24,6 +24,7 @@
     margin-bottom: 8px;
     margin-right: 12px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .data-edit-input-box.center {
@@ -110,6 +111,8 @@
     background-color: blue;
     color: white;
     margin-left: 15px;
+    margin-top: 5px;
+    margin-bottom: 5px;
 }
 
 .data-edit-algo-setting {
@@ -119,16 +122,19 @@
 
 .data-edit-gen-best-and-worst {
     display: flex;
+    flex-wrap: wrap;
 }
 
 .data-edit-gen-best {
     background-color: greenyellow;
     margin-right: 15px;
+    margin-top: 5px;
 }
 
 .data-edit-gen-worst {
     background-color: red;
     color: white;
+    margin-top: 5px;
 }
 
 .data-edit-done {

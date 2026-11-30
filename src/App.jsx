@@ -17,6 +17,9 @@ const minElement = Math.min(...array);
 const maxElement = Math.max(...array);
 
 // add key to each element and convert each element to be from 0 to 1 proportional to its value
+const arrayInfo = {};
+arrayInfo.minValue = minElement;
+arrayInfo.maxValue = maxElement;
 const normalizedArrayTemp = [];
 array.map((element, index) => {
   const normalizedElement = {};
@@ -24,8 +27,9 @@ array.map((element, index) => {
   normalizedElement.value = element;
   normalizedElement.normalizedValue = element / maxElement;
   normalizedArrayTemp.push(normalizedElement);
+  arrayInfo.highestKey = index;
 });
-const normalizedArray = normalizedArrayTemp;
+arrayInfo.normalizedArray = normalizedArrayTemp;
 
 function Header({ headerTitle, prevPages = [], onBackClick }) {
 
@@ -38,9 +42,9 @@ function Header({ headerTitle, prevPages = [], onBackClick }) {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
-  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
-  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
+  const [currentPage, setCurrentPage] = useState(Page.DATA_EDIT);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort", "Data Edit for Bubble sort"]);
+  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION, Page.SINGLE_VISUALIZATION]);
 
 
   // Single Visualization
@@ -85,13 +89,13 @@ function App() {
         }
         {currentPage === Page.SINGLE_VISUALIZATION &&
           <SingleVisualization
-            normalizedArray={normalizedArray}
+            normalizedArray={arrayInfo.normalizedArray}
             algorithm={selectedSingleAlgo}
             source={selectedSingleAlgo.source}
           />
         }
-        {currentPage === Page.DATA_EDIT && <DataEdit normalizedArrayToEdit={normalizedArray} />}
-        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison normalizedArray={normalizedArray} />}
+        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={arrayInfo} />}
+        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison normalizedArray={arrayInfo.normalizedArray} />}
       </ChangeToEditArrayContext.Provider>
     </div>
   );

@@ -3,14 +3,50 @@ import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import algorithms from "../../data/algorithms.json";
 import "./DataEdit.css";
 
-function DataEdit({ normalizedArrayToEdit }) {
+function DataEdit({ arrayInfoToEdit }) {
 
-    function handleElementChange() {
+    const arrayInfo = arrayInfoToEdit;
+    const [array, setArray] = useState(arrayInfoToEdit.normalizedArray);
+    
+    function updateMinMaxValue(value, changedIndex) {
+        let minValue = value;
+        let maxValue = value;
 
+        for (let i = 0; i < array.length; i++) {
+            if (i === changedIndex) {
+                continue;
+            }
+
+            if (array[i].value < minValue) {
+                minValue = array[i].value;
+            }
+            if (array[i].value > maxValue) {
+                maxValue = array[i].value;
+            }
+        }
+
+        arrayInfo.minValue = minValue;
+        arrayInfo.maxValue = maxValue;
     }
 
-    const [array, setArray] = useState(normalizedArrayToEdit);
-    
+    function handleElementChange(event, index) {
+        const newElementValue = event.target.value ? parseInt(event.target.value) : 1;
+        if (newElementValue <= 0) {
+            // TODO: (Optional) tell user that the value has to be more than 0
+            return;
+        }
+
+        updateMinMaxValue(newElementValue, index);
+
+        setArray(a =>
+            a.map((element, i) => 
+                i === index ? 
+                    { ...element, value: newElementValue, normalizedValue: newElementValue / arrayInfo.maxValue } : 
+                    { ...element, normalizedValue: element.value / arrayInfo.maxValue }
+            )
+        );
+    }
+
     const algorithmOptions = algorithms.map(algorithm => 
         <option key={algorithm.id} value={algorithm.id}>
             {algorithm.name}
@@ -20,7 +56,7 @@ function DataEdit({ normalizedArrayToEdit }) {
     const arrayItems = array.map((element, index) => 
         <li key={element.key}>
             <span className="data-edit-index">{index}</span>
-            <input type="number" min={1} className="data-edit-element" value={element.value} onChange={handleElementChange} />
+            <input type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
             <button className="data-edit-remove-button" />
         </li>
     );
@@ -28,7 +64,7 @@ function DataEdit({ normalizedArrayToEdit }) {
     return (
         <div className="data-edit">
             <div className="data-edit-bar-container">
-                <ArrayBar normalizedArray={normalizedArrayToEdit} showHover={false} />
+                <ArrayBar normalizedArray={array} showHover={false} />
             </div>
             <div className="data-edit-setting">
 
