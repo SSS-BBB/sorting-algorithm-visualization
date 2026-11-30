@@ -10,6 +10,7 @@
 .single-visualize-bar-container {
     display: flex;
     margin-left: 25px;
+    flex: 1;
 }
 
 .details {

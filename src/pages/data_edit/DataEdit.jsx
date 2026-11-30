@@ -27,7 +27,9 @@ function DataEdit({ normalizedArrayToEdit }) {
 
     return (
         <div className="data-edit">
-            <ArrayBar normalizedArray={normalizedArrayToEdit} showHover={false} />
+            <div className="data-edit-bar-container">
+                <ArrayBar normalizedArray={normalizedArrayToEdit} showHover={false} />
+            </div>
             <div className="data-edit-setting">
 
                 <div className="data-edit-input-box">

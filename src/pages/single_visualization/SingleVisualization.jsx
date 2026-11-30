@@ -1,23 +1,21 @@
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ normalizedArray, worstTimeComplexity, 
-    avgTimeComplexity, bestTimeComplexity,
-    source, sortingFunction=null }) {
+function SingleVisualization({ normalizedArray, algorithm, sortingFunction=null }) {
 
     return (
         <div className="single-visualization">
             <div className="single-visualize-bar-container">
-                <ArrayBar normalizedArray={normalizedArray} />
+                <ArrayBar normalizedArray={normalizedArray} algorithm={algorithm} />
             </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>
-                <p>Worst case {worstTimeComplexity}</p>
-                <p>Average case {avgTimeComplexity}</p>
-                <p>Best case {bestTimeComplexity}</p>
+                <p>Worst case {algorithm.timeComplexity.worstCase}</p>
+                <p>Average case {algorithm.timeComplexity.averageCase}</p>
+                <p>Best case {algorithm.timeComplexity.bestCase}</p>
 
                 <h3 className="detail-heading">Source</h3>
-                <a href={source} target="_blank">{source}</a>
+                <a href={algorithm.source} target="_blank">{algorithm.source}</a>
 
                 <hr />
 

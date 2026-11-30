@@ -4,6 +4,12 @@
     height: 580px;
 }
 
+.data-edit-bar-container {
+    display: flex;
+    flex: 1;
+    margin-left: 25px;
+}
+
 .data-edit-setting {
     display: flex;
     flex-direction: column;

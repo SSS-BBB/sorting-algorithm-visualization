@@ -9,15 +9,15 @@
     position: relative;
 }
 
-.array-bar.show-hover:hover {
+.show-hover:hover {
     background-color: gray;
 }
 
-.array-bar.show-hover:hover .bar-container {
+.show-hover:hover .bar-container {
     opacity: 0.3;
 }
 
-.array-bar.show-hover:hover .edit-array-button {
+.show-hover:hover .edit-array-button {
     visibility: visible;
 }
 

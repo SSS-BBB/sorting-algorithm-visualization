@@ -1,27 +1,41 @@
-import "./ArrayBar.css";
+import { useContext } from "react";
+import styles from "./ArrayBar.module.css";
+import { ChangeToEditArrayContext } from "../../../App.jsx";
 
-function ArrayBar({ normalizedArray, 
-    showNumber = true, showIndex = true, showHover = true }) {
+function ArrayBar({ normalizedArray,
+    showNumber = true, showIndex = true, showHover = true,
+    algorithm = null }) {
+    
+    const changeToEditArray = useContext(ChangeToEditArrayContext);
 
     const maximumHeight = 100; // %
 
     const elementBar = normalizedArray.map((element, index) =>
-                <li className="bar-container" key={element.key}>
-                    <div
-                     style={{height: `${element.normalizedValue * maximumHeight}%`}}
-                     className="element-bar">
-                        {showNumber ? element.value : ""}
-                    </div>
+        <li className={styles["bar-container"]} key={element.key}>
+            <div
+                style={{ height: `${element.normalizedValue * maximumHeight}%` }}
+                className={styles["element-bar"]}>
+                {showNumber ? element.value : ""}
+            </div>
 
-                    { showIndex ? index : "" }
+            {showIndex ? index : ""}
 
-                </li>
-                )
+        </li>
+    )
+
+    const containerClassName = `${styles["array-bar"]} ${showHover ? styles["show-hover"] : ""}`;
+
+    function handleClick() {
+        if (showHover && algorithm) {
+            // Change to edit array page
+            changeToEditArray(algorithm);
+        }
+    }
 
     return (
-        <ul className={`array-bar ${showHover ? "show-hover" : ""}`}>
+        <ul className={containerClassName} onClick={handleClick}>
             {elementBar}
-            <button className="edit-array-button">
+            <button className={styles["edit-array-button"]}>
                 Edit Array
             </button>
         </ul>
