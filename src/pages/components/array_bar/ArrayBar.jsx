@@ -2,23 +2,22 @@ import { useContext } from "react";
 import styles from "./ArrayBar.module.css";
 import { ChangeToEditArrayContext } from "../../../App.jsx";
 
-function ArrayBar({ normalizedArray,
-    showNumber = true, showIndex = true, showHover = true,
+function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null }) {
     
     const changeToEditArray = useContext(ChangeToEditArrayContext);
 
     const maximumHeight = 100; // %
 
-    const elementBar = normalizedArray.map((element, index) =>
+    const elementBar = arrayInfo.normalizedArray.map((element, index) =>
         <li className={styles["bar-container"]} key={element.key}>
             <div
                 style={{ height: `${element.normalizedValue * maximumHeight}%` }}
                 className={styles["element-bar"]}>
-                {showNumber ? element.value : ""}
+                {arrayInfo.showNumber ? element.value : ""}
             </div>
 
-            {showIndex ? index : ""}
+            {arrayInfo.showIndex ? index : ""}
 
         </li>
     )

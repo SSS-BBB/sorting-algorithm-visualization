@@ -1,12 +1,12 @@
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ normalizedArray, algorithm, sortingFunction=null }) {
+function SingleVisualization({ arrayInfo, algorithm, sortingFunction=null }) {
 
     return (
         <div className="single-visualization">
             <div className="single-visualize-bar-container">
-                <ArrayBar normalizedArray={normalizedArray} algorithm={algorithm} />
+                <ArrayBar arrayInfo={arrayInfo} algorithm={algorithm} />
             </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>

@@ -20,6 +20,9 @@ const maxElement = Math.max(...array);
 const arrayInfo = {};
 arrayInfo.minValue = minElement;
 arrayInfo.maxValue = maxElement;
+arrayInfo.showNumber = true;
+arrayInfo.showIndex = true;
+
 const normalizedArrayTemp = [];
 array.map((element, index) => {
   const normalizedElement = {};
@@ -89,13 +92,13 @@ function App() {
         }
         {currentPage === Page.SINGLE_VISUALIZATION &&
           <SingleVisualization
-            normalizedArray={arrayInfo.normalizedArray}
+            arrayInfo={arrayInfo}
             algorithm={selectedSingleAlgo}
             source={selectedSingleAlgo.source}
           />
         }
         {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={arrayInfo} />}
-        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison normalizedArray={arrayInfo.normalizedArray} />}
+        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
       </ChangeToEditArrayContext.Provider>
     </div>
   );

@@ -5,12 +5,16 @@ import "./DataEdit.css";
 
 function DataEdit({ arrayInfoToEdit }) {
 
-    const arrayInfo = arrayInfoToEdit;
-    const [array, setArray] = useState(arrayInfoToEdit.normalizedArray);
-    
-    function updateMinMaxValue(value, changedIndex) {
+    const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
+    // const [array, setArray] = useState(arrayInfoToEdit.normalizedArray);
+
+    function getMinMaxValue(value, changedIndex) {
+        // get minimun and maximun value from array info and new value
+
         let minValue = value;
         let maxValue = value;
+
+        const array = arrayInfo.normalizedArray;
 
         for (let i = 0; i < array.length; i++) {
             if (i === changedIndex) {
@@ -25,8 +29,7 @@ function DataEdit({ arrayInfoToEdit }) {
             }
         }
 
-        arrayInfo.minValue = minValue;
-        arrayInfo.maxValue = maxValue;
+        return { newMin: minValue, newMax: maxValue }
     }
 
     function handleElementChange(event, index) {
@@ -36,24 +39,44 @@ function DataEdit({ arrayInfoToEdit }) {
             return;
         }
 
-        updateMinMaxValue(newElementValue, index);
+        const { newMin, newMax } = getMinMaxValue(newElementValue, index);
 
-        setArray(a =>
-            a.map((element, i) => 
-                i === index ? 
-                    { ...element, value: newElementValue, normalizedValue: newElementValue / arrayInfo.maxValue } : 
-                    { ...element, normalizedValue: element.value / arrayInfo.maxValue }
+        setArrayInfo({
+            ...arrayInfo, minValue: newMin, maxValue: newMax,
+            normalizedArray: arrayInfo.normalizedArray.map((element, i) =>
+                i === index ?
+                    { ...element, value: newElementValue, normalizedValue: newElementValue / newMax } :
+                    { ...element, normalizedValue: element.value / newMax }
             )
-        );
+        });
+
+        // setArray(a =>
+        //     a.map((element, i) => 
+        //         i === index ? 
+        //             { ...element, value: newElementValue, normalizedValue: newElementValue / arrayInfo.maxValue } : 
+        //             { ...element, normalizedValue: element.value / arrayInfo.maxValue }
+        //     )
+        // );
     }
 
-    const algorithmOptions = algorithms.map(algorithm => 
+    function handleElementAdd() {
+        const newKey = arrayInfo.highestKey + 1;
+
+        setArrayInfo({...arrayInfo,
+            highestKey: newKey,
+            normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: 10, normalizedValue: 10 / arrayInfo.maxValue }]
+        });
+
+        // setArray(a => [...a, { key: newKey, value: 10, normalizedValue: 10 / arrayInfo.maxValue }]);
+    }
+
+    const algorithmOptions = algorithms.map(algorithm =>
         <option key={algorithm.id} value={algorithm.id}>
             {algorithm.name}
         </option>
     );
 
-    const arrayItems = array.map((element, index) => 
+    const arrayItems = arrayInfo.normalizedArray.map((element, index) =>
         <li key={element.key}>
             <span className="data-edit-index">{index}</span>
             <input type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
@@ -64,7 +87,7 @@ function DataEdit({ arrayInfoToEdit }) {
     return (
         <div className="data-edit">
             <div className="data-edit-bar-container">
-                <ArrayBar normalizedArray={array} showHover={false} />
+                <ArrayBar arrayInfo={arrayInfo} showHover={false} />
             </div>
             <div className="data-edit-setting">
 
@@ -75,8 +98,8 @@ function DataEdit({ arrayInfoToEdit }) {
                 <ul className="data-edit-array">
                     {arrayItems}
                 </ul>
-                
-                <button className="data-edit-add-element">
+
+                <button className="data-edit-add-element" onClick={handleElementAdd}>
                     Add Element
                 </button>
 
@@ -98,7 +121,7 @@ function DataEdit({ arrayInfoToEdit }) {
                         Generate Randomly
                     </button>
                 </div>
-                
+
 
                 <div className="data-edit-algo-setting">
                     <div className="data-edit-input-box">
@@ -110,8 +133,8 @@ function DataEdit({ arrayInfoToEdit }) {
                     <div className="data-edit-input-box">
                         <h5>Order type</h5>
                         <select name="order-type">
-                        <option value="ascending">Ascending</option>
-                        <option value="descending">Descending</option>
+                            <option value="ascending">Ascending</option>
+                            <option value="descending">Descending</option>
                         </select>
                     </div>
                 </div>
@@ -121,8 +144,8 @@ function DataEdit({ arrayInfoToEdit }) {
                     <button className="data-edit-gen-worst">Generate Worst case</button>
                 </div>
 
-                <button className="data-edit-done">
-                    Done
+                <button className="data-edit-save">
+                    Save
                 </button>
 
             </div>

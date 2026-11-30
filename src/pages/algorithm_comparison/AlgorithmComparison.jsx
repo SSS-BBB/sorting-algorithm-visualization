@@ -3,12 +3,12 @@ import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import styles from "./AlgorithmComparison.module.css";
 import algorithms from "../../data/algorithms.json";
 
-function AlgorithmComparison({ normalizedArray }) {
-    const [defaultArray, setDefaultArray] = useState(normalizedArray);
+function AlgorithmComparison({ arrayInfo }) {
+    const [defaultArrayInfo, setDefaultArrayInfo] = useState(arrayInfo);
 
     const compareItems = algorithms.map(element =>
         <li key={element.id} className={styles["compare-item"]}>
-            <ArrayBar normalizedArray={defaultArray} showNumber={false} showIndex={false} />
+            <ArrayBar normalizedArray={defaultArrayInfo} showNumber={false} showIndex={false} />
             <div className={styles["compare-detail"]}>
                 <h3>Bubble Sort</h3>
                 <p>n = 100</p>
