@@ -14,13 +14,15 @@
 .compare-container {
     list-style-type: none;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    justify-content: space-evenly;
-    gap: 50px;
+    width: 80vw;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    justify-items: center;
+    gap: 1em;
     padding: 0px;
     margin-bottom: 25px;
 }
 
+/*
 @media (max-width: 1000px) {
     .compare-container {
         gap: 25px;
@@ -34,6 +36,7 @@
         grid-template-columns: 1fr;
     }
 }
+*/
 
 .compare-item {
     display: flex;
