@@ -8,30 +8,6 @@ function DataEdit({ arrayInfoToEdit }) {
     const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
     // const [array, setArray] = useState(arrayInfoToEdit.normalizedArray);
 
-    function getMinMaxValue(value, changedIndex) {
-        // get minimun and maximun value from array info and new value
-
-        let minValue = value;
-        let maxValue = value;
-
-        const array = arrayInfo.normalizedArray;
-
-        for (let i = 0; i < array.length; i++) {
-            if (i === changedIndex) {
-                continue;
-            }
-
-            if (array[i].value < minValue) {
-                minValue = array[i].value;
-            }
-            if (array[i].value > maxValue) {
-                maxValue = array[i].value;
-            }
-        }
-
-        return { newMin: minValue, newMax: maxValue }
-    }
-
     function handleElementChange(event, index) {
         const newElementValue = event.target.value ? parseInt(event.target.value) : 1;
         if (newElementValue <= 0) {
@@ -39,14 +15,12 @@ function DataEdit({ arrayInfoToEdit }) {
             return;
         }
 
-        const { newMin, newMax } = getMinMaxValue(newElementValue, index);
-
         setArrayInfo({
-            ...arrayInfo, minValue: newMin, maxValue: newMax,
+            ...arrayInfo,
             normalizedArray: arrayInfo.normalizedArray.map((element, i) =>
                 i === index ?
-                    { ...element, value: newElementValue, normalizedValue: newElementValue / newMax } :
-                    { ...element, normalizedValue: element.value / newMax }
+                    { ...element, value: newElementValue } :
+                    { ...element }
             )
         });
 
@@ -62,12 +36,35 @@ function DataEdit({ arrayInfoToEdit }) {
     function handleElementAdd() {
         const newKey = arrayInfo.highestKey + 1;
 
+        const valueToAdd = 10;
+
         setArrayInfo({...arrayInfo,
             highestKey: newKey,
-            normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: 10, normalizedValue: 10 / arrayInfo.maxValue }]
+            normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: valueToAdd }]
         });
 
         // setArray(a => [...a, { key: newKey, value: 10, normalizedValue: 10 / arrayInfo.maxValue }]);
+    }
+
+    function handleShowNumberStatusChanged(event) {
+        const status = event.target.checked;
+        setArrayInfo({...arrayInfo, showNumber: status});
+    }
+
+    function handleShowIndexStatusChanged(event) {
+        const status = event.target.checked;
+        setArrayInfo({...arrayInfo, showIndex: status});
+    }
+
+    function handleElementRemove(index) {
+        if (arrayInfo.normalizedArray.length <= 1) {
+            // TODO: (Optional) tell user that they can't remove an element when the array only has 1 element left
+            return;
+        }
+
+        setArrayInfo({...arrayInfo,
+            normalizedArray: arrayInfo.normalizedArray.filter((_, i) => i !== index)
+        });
     }
 
     const algorithmOptions = algorithms.map(algorithm =>
@@ -80,7 +77,7 @@ function DataEdit({ arrayInfoToEdit }) {
         <li key={element.key}>
             <span className="data-edit-index">{index}</span>
             <input type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
-            <button className="data-edit-remove-button" />
+            <button className="data-edit-remove-button" onClick={() => handleElementRemove(index)} />
         </li>
     );
 
@@ -92,7 +89,7 @@ function DataEdit({ arrayInfoToEdit }) {
             <div className="data-edit-setting">
 
                 <div className="data-edit-input-box">
-                    <h5>Array Size (n) = 8</h5>
+                    <h5>Array Size (n) = {arrayInfo.normalizedArray.length}</h5>
                 </div>
 
                 <ul className="data-edit-array">
@@ -105,11 +102,11 @@ function DataEdit({ arrayInfoToEdit }) {
 
                 <div className="data-edit-input-box center">
                     <div className="data-edit-input-box">
-                        <input type="checkbox" />
+                        <input type="checkbox" onChange={(e) => handleShowNumberStatusChanged(e)} checked={arrayInfo.showNumber} />
                         <p>Show Number</p>
                     </div>
                     <div className="data-edit-input-box">
-                        <input type="checkbox" />
+                        <input type="checkbox" onChange={(e) => handleShowIndexStatusChanged(e)} checked={arrayInfo.showIndex} />
                         <p>Show Index</p>
                     </div>
                 </div>

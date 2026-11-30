@@ -5,14 +5,33 @@ import { ChangeToEditArrayContext } from "../../../App.jsx";
 function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null }) {
     
+    function getMinMaxValue() {
+        const array = arrayInfo.normalizedArray;
+        let minValue = array[0].value;
+        let maxValue = array[0].value;
+
+        for (let i = 0; i < array.length; i++) {
+            if (array[i].value < minValue) {
+                minValue = array[i].value;
+            }
+            if (array[i].value > maxValue) {
+                maxValue = array[i].value;
+            }
+        }
+
+        return { minVal: minValue, maxVal: maxValue }
+    }
+
     const changeToEditArray = useContext(ChangeToEditArrayContext);
 
     const maximumHeight = 100; // %
 
+    const { maxVal } = getMinMaxValue();
+
     const elementBar = arrayInfo.normalizedArray.map((element, index) =>
         <li className={styles["bar-container"]} key={element.key}>
             <div
-                style={{ height: `${element.normalizedValue * maximumHeight}%` }}
+                style={{ height: `${(element.value / maxVal) * maximumHeight}%` }}
                 className={styles["element-bar"]}>
                 {arrayInfo.showNumber ? element.value : ""}
             </div>

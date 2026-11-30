@@ -13,13 +13,9 @@ export const ChangeToEditArrayContext = createContext();
 // Array Initialize
 // const array = [40, 30, 20, 35, 32, 59, 46, 48, 50, 68, 79];
 const array = randomArrayElement(10, 10, 50);
-const minElement = Math.min(...array);
-const maxElement = Math.max(...array);
 
 // add key to each element and convert each element to be from 0 to 1 proportional to its value
 const arrayInfo = {};
-arrayInfo.minValue = minElement;
-arrayInfo.maxValue = maxElement;
 arrayInfo.showNumber = true;
 arrayInfo.showIndex = true;
 
@@ -28,7 +24,6 @@ array.map((element, index) => {
   const normalizedElement = {};
   normalizedElement.key = index;
   normalizedElement.value = element;
-  normalizedElement.normalizedValue = element / maxElement;
   normalizedArrayTemp.push(normalizedElement);
   arrayInfo.highestKey = index;
 });
