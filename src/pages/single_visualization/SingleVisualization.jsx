@@ -7,7 +7,9 @@ function SingleVisualization({ normalizedArray, worstTimeComplexity,
 
     return (
         <div className="single-visualization">
-            <ArrayBar normalizedArray={normalizedArray} />
+            <div className="single-visualize-bar-container">
+                <ArrayBar normalizedArray={normalizedArray} />
+            </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>
                 <p>Worst case {worstTimeComplexity}</p>

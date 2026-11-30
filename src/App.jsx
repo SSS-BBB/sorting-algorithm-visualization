@@ -8,53 +8,83 @@ import algorithms from "./data/algorithms.json";
 import randomArrayElement from "./logics/Utils.js";
 import "./App.css"
 
-function Header({ headerTitle, prevPage }) {
+function Header({ headerTitle, prevPages = [], onBackClick }) {
+
   return (
     <div className="header">
-      {prevPage ? <button className="back">←</button> : <></>}
+      {prevPages.length > 0 ? <button className="back" onClick={onBackClick}>←</button> : <></>}
       <h2>{headerTitle}</h2>
     </div>
   );
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(Page.ALGORITHM_COMPARISON);
-  let prevPage = Page.SINGLE_VISUALIZATION;
-  let headerTitle = "Algorithm Comparison";
+  const [currentPage, setCurrentPage] = useState(Page.ALGORITHM_SELECTION);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization"]);
+  const [prevPages, setPrevPages] = useState([]);
+
+  // Single Visualization
+  const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
 
   // const array = [40, 30, 20, 35, 32, 59, 46, 48, 50, 68, 79];
   const array = randomArrayElement(10, 10, 50);
   const minElement = Math.min(...array);
-    if (minElement <= 0) {
-        console.log("Cannot have element less than or equal to 0 in an array.");
-        return (<></>);
+  if (minElement <= 0) {
+    console.log("Cannot have element less than or equal to 0 in an array.");
+    return (<></>);
+  }
+
+  const maxElement = Math.max(...array);
+
+  // add key to each element and convert each element to be from 0 to 1 proportional to its value
+  const normalizedArrayTemp = [];
+  array.map((element, index) => {
+    const normalizedElement = {};
+    normalizedElement.key = index;
+    normalizedElement.value = element;
+    normalizedElement.normalizedValue = element / maxElement;
+    normalizedArrayTemp.push(normalizedElement);
+  });
+  const normalizedArray = normalizedArrayTemp;
+
+  function addHeaderAndPrevPage(header, prevPage) {
+    setHeaderTitles([...headerTitles, header]);
+    setPrevPages([...prevPages, prevPage]);
+  }
+
+  function handleBackClick() {
+    if (prevPages.length == 0) {
+      console.log("Back button is not supposed to be clickable when there's no previous pages.");
+      return;
     }
 
-    const maxElement = Math.max(...array);
+    const prevPageIndex = prevPages.length - 1;
+    setCurrentPage(prevPages[prevPageIndex]);
+    setPrevPages(prevPages.slice(0, prevPageIndex));
+    setHeaderTitles(headerTitles.slice(0, headerTitles.length - 1));
+  }
 
-    // add key to each element and convert each element to be from 0 to 1 proportional to its value
-    const normalizedArrayTemp = [];
-    array.map((element, index) => {
-        const normalizedElement = {};
-        normalizedElement.key = index;
-        normalizedElement.value = element;
-        normalizedElement.normalizedValue = element / maxElement;
-        normalizedArrayTemp.push(normalizedElement);
-    });
-    const normalizedArray = normalizedArrayTemp;
+  function handleAlgorithmSelect(algorithm) {
+    setCurrentPage(Page.SINGLE_VISUALIZATION);
+    addHeaderAndPrevPage(algorithm.name, Page.ALGORITHM_SELECTION);
+
+    setSelectedSingleAlgo(algorithm);
+  }
 
   return (
     <div>
-      <Header headerTitle={headerTitle} prevPage={prevPage} />
+      <Header headerTitle={headerTitles[headerTitles.length - 1]} prevPages={prevPages} onBackClick={handleBackClick} />
 
-      {currentPage === Page.ALGORITHM_SELECTION && <AlgorithmSelection />}
-      {currentPage === Page.SINGLE_VISUALIZATION && 
-        <SingleVisualization 
+      {currentPage === Page.ALGORITHM_SELECTION &&
+        <AlgorithmSelection onAlgorithmSelect={handleAlgorithmSelect} />
+      }
+      {currentPage === Page.SINGLE_VISUALIZATION &&
+        <SingleVisualization
           normalizedArray={normalizedArray}
-          worstTimeComplexity={algorithms[0].timeComplexity.worstCase}
-          avgTimeComplexity={algorithms[0].timeComplexity.averageCase}
-          bestTimeComplexity={algorithms[0].timeComplexity.bestCase}
-          source={algorithms[0].source}
+          worstTimeComplexity={selectedSingleAlgo.timeComplexity.worstCase}
+          avgTimeComplexity={selectedSingleAlgo.timeComplexity.averageCase}
+          bestTimeComplexity={selectedSingleAlgo.timeComplexity.bestCase}
+          source={selectedSingleAlgo.source}
         />
       }
       {currentPage === Page.DATA_EDIT && <DataEdit normalizedArrayToEdit={normalizedArray} />}

@@ -7,6 +7,11 @@
     margin: 5px 0px;
 }
 
+.single-visualize-bar-container {
+    display: flex;
+    margin-left: 25px;
+}
+
 .details {
     flex: 1;
     margin-left: 50px;

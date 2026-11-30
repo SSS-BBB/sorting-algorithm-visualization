@@ -2,12 +2,14 @@ import AlgorithmCard from "./components/AlgorithmCard.jsx";
 import algorithms from "../../data/algorithms.json";
 import "./AlgorithmSelection.css";
 
-function AlgorithmSelection() {
+function AlgorithmSelection({ onAlgorithmSelect }) {
 
     const algorithmListItems = algorithms.map(algorithm =>
-        <li>
+        <li
+            key={algorithm.id} 
+            onClick={() => onAlgorithmSelect(algorithm)}
+        >
             <AlgorithmCard
-                key={algorithm.id}
                 name={algorithm.name}
                 worstTimeComplexity={algorithm.timeComplexity.worstCase}
                 avgTimeComplexity={algorithm.timeComplexity.averageCase}
