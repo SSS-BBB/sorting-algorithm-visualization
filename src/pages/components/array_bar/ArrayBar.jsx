@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import styles from "./ArrayBar.module.css";
-import { ChangeToEditArrayContext } from "../../../App.jsx";
+import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 
 function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null }) {

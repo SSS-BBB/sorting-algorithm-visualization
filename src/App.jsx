@@ -1,4 +1,4 @@
-import { useState, createContext } from "react";
+import { useState } from "react";
 import AlgorithmSelection from "./pages/algorithm_selection/AlgorithmSelection.jsx"
 import SingleVisualization from "./pages/single_visualization/SingleVisualization.jsx"
 import DataEdit from "./pages/data_edit/DataEdit.jsx"
@@ -6,9 +6,8 @@ import AlgorithmComparison from "./pages/algorithm_comparison/AlgorithmCompariso
 import Page from "./Enums.js"
 import algorithms from "./data/algorithms.json";
 import randomArrayElement from "./logics/Utils.js";
+import { ChangeToEditArrayContext } from "./Contexts.jsx";
 import "./App.css"
-
-export const ChangeToEditArrayContext = createContext();
 
 // Array Initialize
 // const array = [40, 30, 20, 35, 32, 59, 46, 48, 50, 68, 79];

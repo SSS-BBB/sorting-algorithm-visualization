@@ -1,15 +1,19 @@
 import { useState } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import algorithms from "../../data/algorithms.json";
+import { getRandomizedArrayInfo, roundToDecimal } from "../../logics/Utils.js";
 import "./DataEdit.css";
 
 function DataEdit({ arrayInfoToEdit }) {
 
     const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
-    // const [array, setArray] = useState(arrayInfoToEdit.normalizedArray);
+    const [toGenerateSize, setToGenerateSize] = useState(10);
+    const [toGenerateMin, setToGenerateMin] = useState(10);
+    const [toGenerateMax, setToGenerateMax] = useState(50);
+    const [toGenerateDecimalDigit, setToGenerateDecimalDigit] = useState(0);
 
     function handleElementChange(event, index) {
-        const newElementValue = event.target.value ? parseInt(event.target.value) : 1;
+        const newElementValue = event.target.value ? roundToDecimal(event.target.value, 2) : 1;
         if (newElementValue <= 0) {
             // TODO: (Optional) tell user that the value has to be more than 0
             return;
@@ -38,7 +42,8 @@ function DataEdit({ arrayInfoToEdit }) {
 
         const valueToAdd = 10;
 
-        setArrayInfo({...arrayInfo,
+        setArrayInfo({
+            ...arrayInfo,
             highestKey: newKey,
             normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: valueToAdd }]
         });
@@ -48,12 +53,12 @@ function DataEdit({ arrayInfoToEdit }) {
 
     function handleShowNumberStatusChanged(event) {
         const status = event.target.checked;
-        setArrayInfo({...arrayInfo, showNumber: status});
+        setArrayInfo({ ...arrayInfo, showNumber: status });
     }
 
     function handleShowIndexStatusChanged(event) {
         const status = event.target.checked;
-        setArrayInfo({...arrayInfo, showIndex: status});
+        setArrayInfo({ ...arrayInfo, showIndex: status });
     }
 
     function handleElementRemove(index) {
@@ -62,9 +67,33 @@ function DataEdit({ arrayInfoToEdit }) {
             return;
         }
 
-        setArrayInfo({...arrayInfo,
+        setArrayInfo({
+            ...arrayInfo,
             normalizedArray: arrayInfo.normalizedArray.filter((_, i) => i !== index)
         });
+    }
+
+    function handleRandomGeneration() {
+        if (toGenerateSize <= 0) {
+            // TODO: (Optional) tell user that they can't have size less than or equal to 0
+            return;
+        }
+
+        if (toGenerateMin <= 0 || toGenerateMax <= 0) {
+            // TODO: (Optional) tell user that number less than or equals to 0 is not allowed
+            return;
+        }
+
+        if (toGenerateDecimalDigit < 0 || toGenerateDecimalDigit > 2) {
+            // TODO: (Optional) tell user that decimal digits cannot be less than 0 or equals to 2
+            return;
+        }
+
+        setArrayInfo(getRandomizedArrayInfo(
+            arrayInfo.showNumber, arrayInfo.showIndex,
+            toGenerateSize, toGenerateMin, toGenerateMax, 
+            toGenerateDecimalDigit)
+        );
     }
 
     const algorithmOptions = algorithms.map(algorithm =>
@@ -111,12 +140,42 @@ function DataEdit({ arrayInfoToEdit }) {
                     </div>
                 </div>
 
-                <div className="data-edit-input-box">
-                    <h5>Size</h5>
-                    <input type="number" className="data-edit-size-input" />
-                    <button className="data-edit-gen-random">
-                        Generate Randomly
-                    </button>
+                <div className="data-edit-num-setting">
+                    <div className="data-edit-input-box">
+                        <h5>Size</h5>
+                        <input
+                            type="number"
+                            className="data-edit-num-input"
+                            value={toGenerateSize}
+                            onChange={e => setToGenerateSize(parseInt(e.target.value))} />
+                    </div>
+
+                    <div className="data-edit-input-box">
+                        <h5>Minimum</h5>
+                        <input
+                            type="number"
+                            className="data-edit-num-input"
+                            value={toGenerateMin}
+                            onChange={e => setToGenerateMin(Number(e.target.value))} />
+                    </div>
+
+                    <div className="data-edit-input-box">
+                        <h5>Maximum</h5>
+                        <input
+                            type="number"
+                            className="data-edit-num-input"
+                            value={toGenerateMax}
+                            onChange={e => setToGenerateMax(Number(e.target.value))} />
+                    </div>
+
+                    <div className="data-edit-input-box">
+                        <h5>Decimal Digits</h5>
+                        <input
+                            type="number"
+                            className="data-edit-num-input"
+                            value={toGenerateDecimalDigit}
+                            onChange={e => setToGenerateDecimalDigit(parseInt(e.target.value))} />
+                    </div>
                 </div>
 
 
@@ -136,7 +195,10 @@ function DataEdit({ arrayInfoToEdit }) {
                     </div>
                 </div>
 
-                <div className="data-edit-gen-best-and-worst">
+                <div className="data-edit-gen-buttons">
+                    <button className="data-edit-gen-random" onClick={handleRandomGeneration}>
+                        Generate Randomly
+                    </button>
                     <button className="data-edit-gen-best">Generate Best case</button>
                     <button className="data-edit-gen-worst">Generate Worst case</button>
                 </div>

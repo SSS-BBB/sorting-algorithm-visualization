@@ -103,15 +103,15 @@
     align-self: center;
 }
 
-.data-edit-size-input {
-    width: 140px;
+.data-edit-num-input {
+    width: 100%;
+    max-width: 80px;
 }
 
-.data-edit-gen-random {
-    background-color: blue;
-    color: white;
-    margin-left: 15px;
-    margin-top: 5px;
+
+.data-edit-num-setting {
+    display: flex;
+    flex-wrap: wrap;
     margin-bottom: 5px;
 }
 
@@ -120,21 +120,29 @@
     margin-bottom: 8px;
 }
 
-.data-edit-gen-best-and-worst {
+.data-edit-gen-buttons {
     display: flex;
     flex-wrap: wrap;
+}
+
+.data-edit-gen-buttons button {
+    margin: 5px;
+    margin-left: 0px;
+}
+
+.data-edit-gen-random {
+    background-color: blue;
+    color: white;
 }
 
 .data-edit-gen-best {
     background-color: greenyellow;
     margin-right: 15px;
-    margin-top: 5px;
 }
 
 .data-edit-gen-worst {
     background-color: red;
     color: white;
-    margin-top: 5px;
 }
 
 .data-edit-save {
