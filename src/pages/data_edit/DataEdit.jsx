@@ -4,7 +4,7 @@ import algorithms from "../../data/algorithms.json";
 import { getRandomizedArrayInfo, roundToDecimal } from "../../logics/Utils.js";
 import "./DataEdit.css";
 
-function DataEdit({ arrayInfoToEdit }) {
+function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
 
     const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
     const [toGenerateSize, setToGenerateSize] = useState(10);
@@ -94,6 +94,12 @@ function DataEdit({ arrayInfoToEdit }) {
             toGenerateSize, toGenerateMin, toGenerateMax, 
             toGenerateDecimalDigit)
         );
+    }
+
+    function handleSave() {
+        if (onDataEditSave) {
+            onDataEditSave(arrayInfo);
+        }
     }
 
     const algorithmOptions = algorithms.map(algorithm =>
@@ -203,7 +209,7 @@ function DataEdit({ arrayInfoToEdit }) {
                     <button className="data-edit-gen-worst">Generate Worst case</button>
                 </div>
 
-                <button className="data-edit-save">
+                <button className="data-edit-save" onClick={handleSave}>
                     Save
                 </button>
 

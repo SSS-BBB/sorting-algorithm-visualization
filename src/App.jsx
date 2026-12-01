@@ -46,6 +46,17 @@ function App() {
 
   // Single Visualization
   const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
+  const [singleArrayInfo, setSingleArrayInfo] = useState(arrayInfo);
+
+  // Data Edit
+  const [toEditArrayInfo, setToEditArrayInfo] = useState(arrayInfo);
+
+  function onDataEditSave(editedArrayInfo) {
+    if (prevPages[prevPages.length - 1] == Page.SINGLE_VISUALIZATION) {
+      setSingleArrayInfo(editedArrayInfo);
+      handleBackClick();
+    }
+  }
 
   function addHeaderAndPrevPage(header, prevPage) {
     setHeaderTitles([...headerTitles, header]);
@@ -67,7 +78,7 @@ function App() {
   function handleAlgorithmSelect(algorithm) {
     setCurrentPage(Page.SINGLE_VISUALIZATION);
     addHeaderAndPrevPage(algorithm.name, Page.ALGORITHM_SELECTION);
-
+    setToEditArrayInfo(singleArrayInfo);
     setSelectedSingleAlgo(algorithm);
   }
 
@@ -86,12 +97,12 @@ function App() {
         }
         {currentPage === Page.SINGLE_VISUALIZATION &&
           <SingleVisualization
-            arrayInfo={arrayInfo}
+            arrayInfo={singleArrayInfo}
             algorithm={selectedSingleAlgo}
             source={selectedSingleAlgo.source}
           />
         }
-        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={arrayInfo} />}
+        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
         {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
       </ChangeToEditArrayContext.Provider>
     </div>
