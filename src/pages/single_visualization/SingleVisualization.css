@@ -30,6 +30,7 @@
 
 .input-box {
     display: flex;
+    flex-wrap: wrap;
     margin-bottom: 8px;
 }
 
@@ -50,6 +51,8 @@
 }
 
 .button-box {
+    display: flex;
+    flex-wrap: wrap;
     margin-bottom: 10px;
 }
 
@@ -79,6 +82,12 @@
 
 .compare-mode-button {
     background-color: var(--primary-color);
+}
+
+.single-work-count-container {
+    list-style-type: none;
+    margin: 0px;
+    padding: 0px;
 }
 
 @media (max-width: 576px) {

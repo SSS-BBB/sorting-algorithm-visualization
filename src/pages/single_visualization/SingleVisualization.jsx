@@ -1,7 +1,34 @@
+import { useState } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
+import { getInstantSortingFunctionFromID } from "../../logics/SortingFunctions.js";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ arrayInfo, algorithm, sortingFunction=null }) {
+function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
+    // state variables
+    const [isInstantSorting, setIsInstantSorting] = useState(true);
+    const [workCounts, setWorkCounts] = useState({});
+    const [sortingTime, setSortingTime] = useState(0);
+
+    // list items
+    const workCountListItems = Object.entries(workCounts).map(
+        ([workName, count]) => 
+        <li key={workName} className="single-work-count-item">
+            {workName}: {count}
+        </li>
+    );
+
+    // sorting
+    const instantSortingFunction = getInstantSortingFunctionFromID(algorithm.id);
+
+    // handler functions
+    function handleStart() {
+        if (isInstantSorting) {
+            const { sortedArray, workCount, elapsedTime } = instantSortingFunction(arrayInfo.normalizedArray);
+            setWorkCounts(workCount);
+            setSortingTime(elapsedTime);
+            onArrayUpdated(sortedArray);
+        }
+    }
 
     return (
         <div className="single-visualization">
@@ -21,7 +48,10 @@ function SingleVisualization({ arrayInfo, algorithm, sortingFunction=null }) {
 
                 <h3 className="detail-heading">Setting</h3>
                 <div className="input-box">
-                    <input type="checkbox" />
+                    <input
+                        type="checkbox"
+                        checked={isInstantSorting}
+                        onChange={e => setIsInstantSorting(e.target.checked)} />
                     <p>Instant Sorting</p>
                 </div>
 
@@ -40,7 +70,7 @@ function SingleVisualization({ arrayInfo, algorithm, sortingFunction=null }) {
                 </div>
 
                 <div className="button-box">
-                    <button className="start-button">Start</button>
+                    <button className="start-button" onClick={handleStart}>Start</button>
                     <button className="pause-button">Pause</button>
                     <button className="reset-button">Reset</button>
                     <button className="next-step-button">Next Step</button>
@@ -49,13 +79,15 @@ function SingleVisualization({ arrayInfo, algorithm, sortingFunction=null }) {
                 <hr />
 
                 <h3 className="detail-heading">Result</h3>
-                <p>n = </p>
+                <p>n = { arrayInfo.normalizedArray.length }</p>
+                
                 <h4 className="detail-heading">Work Count</h4>
-                <p>Comparison: </p>
-                <p>Swap: </p>
-                <p>Total: </p>
+                <ul className="single-work-count-container">
+                    {workCountListItems}
+                </ul>
+                
                 <h4 className="detail-heading">Time</h4>
-                <p> ms</p>
+                <p>{sortingTime} ms</p>
 
                 <button className="compare-mode-button">Compare mode</button>
 

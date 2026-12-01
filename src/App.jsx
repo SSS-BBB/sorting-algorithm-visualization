@@ -39,16 +39,16 @@ function Header({ headerTitle, prevPages = [], onBackClick }) {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(Page.DATA_EDIT);
-  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort", "Data Edit for Bubble sort"]);
-  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION, Page.SINGLE_VISUALIZATION]);
+  const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
+  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
 
 
-  // Single Visualization
+  // Single Visualization state variables
   const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
   const [singleArrayInfo, setSingleArrayInfo] = useState(arrayInfo);
 
-  // Data Edit
+  // Data Edit state variables
   const [toEditArrayInfo, setToEditArrayInfo] = useState(arrayInfo);
 
   function onDataEditSave(editedArrayInfo) {
@@ -78,13 +78,21 @@ function App() {
   function handleAlgorithmSelect(algorithm) {
     setCurrentPage(Page.SINGLE_VISUALIZATION);
     addHeaderAndPrevPage(algorithm.name, Page.ALGORITHM_SELECTION);
-    setToEditArrayInfo(singleArrayInfo);
     setSelectedSingleAlgo(algorithm);
   }
 
   function changeToEditArrayPage(algorithm) {
+    if (currentPage == Page.SINGLE_VISUALIZATION) {
+      setToEditArrayInfo(singleArrayInfo);
+    }
     addHeaderAndPrevPage(`Data Edit for ${algorithm.name}`, currentPage);
     setCurrentPage(Page.DATA_EDIT);
+  }
+
+  // Single visualization function
+  function handleSingleArrayUpdate(updatedNormalizedArray) {
+    setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
+    
   }
 
   return (
@@ -100,6 +108,7 @@ function App() {
             arrayInfo={singleArrayInfo}
             algorithm={selectedSingleAlgo}
             source={selectedSingleAlgo.source}
+            onArrayUpdated={handleSingleArrayUpdate}
           />
         }
         {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
