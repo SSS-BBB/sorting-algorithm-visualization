@@ -65,7 +65,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
 
                 <div className="input-box">
                     <h5>Delay</h5>
-                    <input type="number" min="0" />
+                    <input name="delay-input" type="number" min="0" />
                     <h5>ms</h5>
                 </div>
 

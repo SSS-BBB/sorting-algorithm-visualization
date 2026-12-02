@@ -111,7 +111,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
     const arrayItems = arrayInfo.normalizedArray.map((element, index) =>
         <li key={element.key}>
             <span className="data-edit-index">{index}</span>
-            <input type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
+            <input name={`element-input-${element.key}`} type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
             <button className="data-edit-remove-button" onClick={() => handleElementRemove(index)} />
         </li>
     );
@@ -150,6 +150,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     <div className="data-edit-input-box">
                         <h5>Size</h5>
                         <input
+                            name="array-size-input"
                             type="number"
                             className="data-edit-num-input"
                             value={toGenerateSize}
@@ -159,6 +160,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     <div className="data-edit-input-box">
                         <h5>Minimum</h5>
                         <input
+                            name="array-minimum-input"
                             type="number"
                             className="data-edit-num-input"
                             value={toGenerateMin}
@@ -168,6 +170,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     <div className="data-edit-input-box">
                         <h5>Maximum</h5>
                         <input
+                            name="array-maximum-input"
                             type="number"
                             className="data-edit-num-input"
                             value={toGenerateMax}
@@ -177,6 +180,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     <div className="data-edit-input-box">
                         <h5>Decimal Digits</h5>
                         <input
+                            name="array-decimal-digits-input"
                             type="number"
                             className="data-edit-num-input"
                             value={toGenerateDecimalDigit}
