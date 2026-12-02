@@ -54,4 +54,6 @@
     text-align: center;
     color: var(--primary-font-color);
     width: 100%;
+
+    transition: height 200ms ease, background-color 150ms ease
 }

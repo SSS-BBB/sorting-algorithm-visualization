@@ -1,10 +1,14 @@
-import { useContext } from "react";
+import { useContext, useRef, useLayoutEffect } from "react";
 import styles from "./ArrayBar.module.css";
 import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 
 function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null }) {
-    
+
+    // ref variables
+    const barNodes = useRef(new Map());
+    const prevPositions = useRef(new Map());
+
     function getMinMaxValue() {
         const array = arrayInfo.normalizedArray;
         let minValue = array[0].value;
@@ -22,15 +26,29 @@ function ArrayBar({ arrayInfo, showHover = true,
         return { minVal: minValue, maxVal: maxValue }
     }
 
+    function printMap(map) {
+        for (const [key, value] of map.entries()) {
+            console.log(`${key}: ${value}`);
+        }
+    }
+
     const changeToEditArray = useContext(ChangeToEditArrayContext);
 
     const maximumHeight = 100; // %
 
     const { maxVal } = getMinMaxValue();
 
+    // list items
     const elementBar = arrayInfo.normalizedArray.map((element, index) =>
         <li className={styles["bar-container"]} key={element.key}>
             <div
+                ref={node => {
+                    barNodes.current.set(element.key, node);
+
+                    return () => {
+                        barNodes.current.delete(element.key);
+                    };
+                }}
                 style={{ height: `${(element.value / maxVal) * maximumHeight}%` }}
                 className={styles["element-bar"]}>
                 {arrayInfo.showNumber ? element.value : ""}
@@ -39,7 +57,63 @@ function ArrayBar({ arrayInfo, showHover = true,
             {arrayInfo.showIndex ? index : ""}
 
         </li>
-    )
+    );
+
+    // do move animation when this component is re-rendered
+    useLayoutEffect(() => {
+
+        // prevPositions clean up
+        const currentKeys = new Set(
+            arrayInfo.normalizedArray.map(element => element.key)
+        );
+
+        for (const key of prevPositions.current.keys()) {
+            if (!currentKeys.has(key)) {
+                prevPositions.current.delete(key);
+            }
+        }
+
+        if (barNodes.current.size == 0) {
+            // first time rendering the component. can't animate the move
+            return;
+        }
+
+        // move animation logic
+        arrayInfo.normalizedArray.forEach((element) => {
+            const bar = barNodes.current.get(element.key);
+            if (!bar) return;
+            const barBound = bar.getBoundingClientRect();
+            const barCurrentPosition = {
+                left: barBound.left, top: barBound.top
+            };
+
+            // get prev position and check if it exists
+            const barPrevPosition = prevPositions.current.get(element.key);
+            if (barPrevPosition) {
+                // calculate the amount to move
+                const deltaX = barPrevPosition.left - barCurrentPosition.left;
+
+                if (deltaX !== 0) {
+                    // do move animation
+                    bar.animate([
+                        {
+                            transform: `translateX(${deltaX}px)`
+                        },
+                        {
+                            transform: "translateX(0)"
+                        }
+                    ], {
+                        duration: 120,
+                        easing: "ease-in-out"
+                    });
+                }
+            }
+
+            // store current position to prevPosition to use it for the next swap
+            prevPositions.current.set(element.key, barCurrentPosition);
+
+        });
+    }, [arrayInfo.normalizedArray]);
 
     const containerClassName = `${styles["array-bar"]} ${showHover ? styles["show-hover"] : ""}`;
 

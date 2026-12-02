@@ -13,7 +13,7 @@ function swap(array, pos1, pos2) {
 }
 
 function instantBubbleSort(normalizedArray) {
-    const sortedArray = normalizedArray;
+    const sortedArray = [...normalizedArray];
 
     // work count object
     const workCount = {
@@ -24,7 +24,7 @@ function instantBubbleSort(normalizedArray) {
     // start sorting!
     const startTime = Date.now();
     const loopCountLimit = 1000;
-    let hasSwapped = false;
+    let hasSwapped;
     let loopCount = 0;
     do {
         hasSwapped = false;
@@ -38,7 +38,7 @@ function instantBubbleSort(normalizedArray) {
         }
         loopCount++;
     }
-    while (hasSwapped || loopCount > loopCountLimit);
+    while (hasSwapped && loopCount <= loopCountLimit);
     const endTime = Date.now();
     const elapsedTime = endTime - startTime;
 
