@@ -6,6 +6,72 @@ function calculateTotalWork(workCounts) {
     workCounts["Total work"] = totalWork;
 }
 
+function initVisualizeProperty(normalizedArray) {
+    const arrayKeys = new Set(
+        normalizedArray.map(element => element.key)
+    );
+
+    const visualizeProperty = {};
+
+    for (const elementKey of arrayKeys) {
+        visualizeProperty[elementKey] = {};
+    }
+
+    return visualizeProperty;
+}
+
+function initCheckStepProgress(normalizedArray) {
+    const barProperty = initVisualizeProperty(normalizedArray);
+    barProperty[normalizedArray[0].key].backgroundColor = "greenyellow";
+
+    const stepProgress = {
+        currentIndex: 1,
+        visualizeProperty: barProperty
+    };
+
+    return stepProgress;
+}
+
+function updateVisualizeProperty(stepProgress, elementKey, propertyName, value) {
+    stepProgress.visualizeProperty = {
+        ...stepProgress.visualizeProperty,
+        [elementKey]: {
+            ...stepProgress.visualizeProperty[elementKey],
+            [propertyName]: value
+        }
+    };
+}
+
+function checkSortStep(normalizedArray, stepProgress) {
+    // check sorting 1 step at a time to be able visualize each steps with delay
+    // step progress contains the current index to check whether the array at current index and thex next index is sorted correctly
+    // step progress also contains visualize property which will have element key as a key and color as a value
+    const currentIndex = stepProgress.currentIndex;
+
+    if (currentIndex <= 0 || currentIndex > normalizedArray.length - 1) {
+        console.log("Step progress index is out of array's bound. Unable to proceed the next check step.");
+        return;
+    }
+
+    let checkDone = false;
+    if (normalizedArray[currentIndex].value >= normalizedArray[currentIndex - 1].value) {
+        updateVisualizeProperty(stepProgress, normalizedArray[currentIndex].key, "backgroundColor", "greenyellow");
+        if (currentIndex === normalizedArray.length - 1) {
+            checkDone = true;
+        }
+    }
+    else {
+        updateVisualizeProperty(stepProgress, normalizedArray[currentIndex].key, "backgroundColor", "red");
+        checkDone = true;
+    }
+
+    stepProgress.currentIndex++;
+
+    return checkDone;
+}
+
+export { initCheckStepProgress, checkSortStep };
+
 function swap(array, pos1, pos2) {
     const temp = array[pos1];
     array[pos1] = array[pos2];

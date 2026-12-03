@@ -1,9 +1,13 @@
 import { useContext, useRef, useLayoutEffect } from "react";
 import styles from "./ArrayBar.module.css";
-import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
+import { ChangeToEditArrayContext, VisualizePropertyContext } from "../../../Contexts.jsx";
 
 function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null }) {
+    
+    // context variables
+    const changeToEditArray = useContext(ChangeToEditArrayContext);
+    const visualizeProperty = useContext(VisualizePropertyContext);
 
     // ref variables
     const barNodes = useRef(new Map());
@@ -32,11 +36,28 @@ function ArrayBar({ arrayInfo, showHover = true,
         }
     }
 
-    const changeToEditArray = useContext(ChangeToEditArrayContext);
+    
 
     const maximumHeight = 100; // %
 
     const { maxVal } = getMinMaxValue();
+
+    function getBarStyle(element) {
+        const barStyle = {
+            height: `${(element.value / maxVal) * maximumHeight}%`
+        };
+
+        if (!visualizeProperty || !visualizeProperty[element.key]) {
+            return barStyle;
+        }
+
+        const barBackgroundColor = visualizeProperty[element.key].backgroundColor;
+        if (barBackgroundColor) {
+            barStyle.backgroundColor = barBackgroundColor;
+        }
+
+        return barStyle;
+    }
 
     // list items
     const elementBar = arrayInfo.normalizedArray.map((element, index) =>
@@ -49,7 +70,7 @@ function ArrayBar({ arrayInfo, showHover = true,
                         barNodes.current.delete(element.key);
                     };
                 }}
-                style={{ height: `${(element.value / maxVal) * maximumHeight}%` }}
+                style={getBarStyle(element)}
                 className={styles["element-bar"]}>
                 {arrayInfo.showNumber ? element.value : ""}
             </div>

@@ -80,6 +80,11 @@
     color: var(--secondary-font-color);
 }
 
+.check-sort-button {
+    background-color: wheat;
+    color: black;
+}
+
 .compare-mode-button {
     background-color: var(--primary-color);
 }

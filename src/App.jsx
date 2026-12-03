@@ -5,8 +5,9 @@ import DataEdit from "./pages/data_edit/DataEdit.jsx"
 import AlgorithmComparison from "./pages/algorithm_comparison/AlgorithmComparison.jsx"
 import Page from "./Enums.js"
 import algorithms from "./data/algorithms.json";
-import randomArrayElement from "./logics/Utils.js";
-import { ChangeToEditArrayContext } from "./Contexts.jsx";
+import randomArrayElement, { delayTime } from "./logics/Utils.js";
+import { initCheckStepProgress, checkSortStep } from "./logics/SortingFunctions.js";
+import { ChangeToEditArrayContext, VisualizePropertyContext } from "./Contexts.jsx";
 import "./App.css"
 
 // Array Initialize
@@ -42,7 +43,8 @@ function App() {
   const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
   const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
   const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
-
+  const [isVisualizing, setIsVisualizing] = useState(false);
+  const [visualizeProperty, setVisualizeProperty] = useState({});
 
   // Single Visualization state variables
   const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
@@ -89,10 +91,37 @@ function App() {
     setCurrentPage(Page.DATA_EDIT);
   }
 
+  // check sorting
+  async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
+    setIsVisualizing(true);
+
+    let checkDone = false;
+    const stepProgress = initCheckStepProgress(arrayToCheck);
+    setVisualizeProperty(stepProgress.visualizeProperty);
+    while (!checkDone) {
+      await delayTime(delay);
+      checkDone = checkSortStep(arrayToCheck, stepProgress);
+      setVisualizeProperty(stepProgress.visualizeProperty);
+    }
+
+    await delayTime(finsihedDelay);
+    setVisualizeProperty({});
+    setIsVisualizing(false);
+  }
+
+  function handleCheckSort(arrayToCheck) {
+    if (isVisualizing) {
+      return;
+    }
+
+    startCheckSorting(arrayToCheck);
+  }
+
   // Single visualization function
-  function handleSingleArrayUpdate(updatedNormalizedArray) {
+  async function handleSingleArrayUpdate(updatedNormalizedArray) {
     setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
-    
+    await delayTime(400); // delay before check sorting
+    startCheckSorting(updatedNormalizedArray);
   }
 
   return (
@@ -100,19 +129,23 @@ function App() {
       <Header headerTitle={headerTitles[headerTitles.length - 1]} prevPages={prevPages} onBackClick={handleBackClick} />
 
       <ChangeToEditArrayContext.Provider value={changeToEditArrayPage}>
-        {currentPage === Page.ALGORITHM_SELECTION &&
-          <AlgorithmSelection onAlgorithmSelect={handleAlgorithmSelect} />
-        }
-        {currentPage === Page.SINGLE_VISUALIZATION &&
-          <SingleVisualization
-            arrayInfo={singleArrayInfo}
-            algorithm={selectedSingleAlgo}
-            source={selectedSingleAlgo.source}
-            onArrayUpdated={handleSingleArrayUpdate}
-          />
-        }
-        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
-        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
+        <VisualizePropertyContext.Provider value={visualizeProperty}>
+          {currentPage === Page.ALGORITHM_SELECTION &&
+            <AlgorithmSelection onAlgorithmSelect={handleAlgorithmSelect} />
+          }
+          {currentPage === Page.SINGLE_VISUALIZATION &&
+            <SingleVisualization
+              arrayInfo={singleArrayInfo}
+              algorithm={selectedSingleAlgo}
+              source={selectedSingleAlgo.source}
+              onArrayUpdated={handleSingleArrayUpdate}
+              onCheckSort={handleCheckSort}
+              isVisualizing={isVisualizing}
+            />
+          }
+          {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
+          {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
+        </VisualizePropertyContext.Provider>
       </ChangeToEditArrayContext.Provider>
     </div>
   );

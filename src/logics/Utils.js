@@ -74,3 +74,19 @@ function roundToDecimal(num, decimal) {
 }
 
 export { roundToDecimal }
+
+function delayTime(msDelay = 200) {
+    return new Promise((resolve) => {
+        setTimeout(resolve, msDelay);
+    });
+}
+
+export { delayTime }
+
+function getNormalizedArrayKey(normalizedArray) {
+    return new Set(
+        normalizedArray.map(element => element.key)
+    );
+}
+
+export { getNormalizedArrayKey }

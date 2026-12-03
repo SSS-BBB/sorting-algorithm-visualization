@@ -3,7 +3,7 @@ import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import { getInstantSortingFunctionFromID } from "../../logics/SortingFunctions.js";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
+function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort, isVisualizing = false }) {
     // state variables
     const [isInstantSorting, setIsInstantSorting] = useState(true);
     const [workCounts, setWorkCounts] = useState({});
@@ -11,10 +11,10 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
 
     // list items
     const workCountListItems = Object.entries(workCounts).map(
-        ([workName, count]) => 
-        <li key={workName} className="single-work-count-item">
-            {workName}: {count}
-        </li>
+        ([workName, count]) =>
+            <li key={workName} className="single-work-count-item">
+                {workName}: {count}
+            </li>
     );
 
     // sorting
@@ -22,6 +22,10 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
 
     // handler functions
     function handleStart() {
+        if (isVisualizing) {
+            return;
+        }
+
         if (isInstantSorting) {
             const { sortedArray, workCount, elapsedTime } = instantSortingFunction(arrayInfo.normalizedArray);
             setWorkCounts(workCount);
@@ -30,10 +34,21 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
         }
     }
 
+    function handleCheckSort() {
+        if (isVisualizing) {
+            return;
+        }
+
+        onCheckSort(arrayInfo.normalizedArray);
+    }
+
     return (
         <div className="single-visualization">
             <div className="single-visualize-bar-container">
-                <ArrayBar arrayInfo={arrayInfo} algorithm={algorithm} />
+                <ArrayBar
+                    arrayInfo={arrayInfo}
+                    algorithm={algorithm}
+                    showHover={!isVisualizing} />
             </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>
@@ -74,18 +89,19 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
                     <button className="pause-button">Pause</button>
                     <button className="reset-button">Reset</button>
                     <button className="next-step-button">Next Step</button>
+                    <button className="check-sort-button" onClick={handleCheckSort}>Check Sort</button>
                 </div>
 
                 <hr />
 
                 <h3 className="detail-heading">Result</h3>
-                <p>n = { arrayInfo.normalizedArray.length }</p>
-                
+                <p>n = {arrayInfo.normalizedArray.length}</p>
+
                 <h4 className="detail-heading">Work Count</h4>
                 <ul className="single-work-count-container">
                     {workCountListItems}
                 </ul>
-                
+
                 <h4 className="detail-heading">Time</h4>
                 <p>{sortingTime} ms</p>
 
