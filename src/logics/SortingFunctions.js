@@ -42,6 +42,13 @@ function updateVisualizeProperty(stepProgress, elementKey, propertyName, value) 
     };
 }
 
+function updateWorkCount(stepProgress, propertyName, value) {
+    stepProgress.workCount = {
+        ...stepProgress.workCount,
+        [propertyName]: value
+    };
+}
+
 function checkSortStep(normalizedArray, stepProgress) {
     // check sorting 1 step at a time to be able visualize each steps with delay
     // step progress contains the current index to check whether the array at current index and thex next index is sorted correctly
@@ -78,6 +85,7 @@ function swap(array, pos1, pos2) {
     array[pos2] = temp;
 }
 
+// Instant Sorts
 function instantBubbleSort(normalizedArray) {
     const sortedArray = [...normalizedArray];
 
@@ -128,3 +136,96 @@ function getInstantSortingFunctionFromID(algorithmID) {
 }
 
 export { getInstantSortingFunctionFromID }
+
+// Step Sorts
+// Doing 1 step of sorting to visualize the algorithm
+
+function initBubbleSortStepProgress() {
+    const initIndex = 1;
+    return {
+        startTime: Date.now(),
+        currentIndex: initIndex,
+        currentStep: "compare", // or swap
+        hasSwapped: false,
+        sortingFinished: false,
+        workCount: {
+            Comparison: 0,
+            Swap: 0
+        }
+    };
+}
+
+function bubbleSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
+
+    if (!stepProgress) {
+        console.log("Unable to proceed bubble sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.sortingFinished) {
+        return { updatedArray, visualizeProperty };
+    }
+
+    const currentIndex = stepProgress.currentIndex;
+    if (currentIndex < 1 || currentIndex > normalizedArray.length - 1) {
+        console.log("Current index is out of array's bound. Unable to proceed bubble sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    const compareBackgroundColor = "var(--secondary-color)";
+    const compareColor = "var(--secondary-font-color)";
+
+    // start bubble sort step
+    updateWorkCount(stepProgress, "Comparison", stepProgress.workCount["Comparison"] + 1);
+    visualizeProperty[updatedArray[currentIndex - 1].key].backgroundColor = compareBackgroundColor;
+    visualizeProperty[updatedArray[currentIndex - 1].key].color = compareColor;
+    visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
+    visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
+    
+    if (stepProgress.currentStep === "compare") {
+        if (updatedArray[currentIndex - 1].value > updatedArray[currentIndex].value) {
+            stepProgress.currentStep = "swap";
+        }
+        else {
+            stepProgress.currentIndex++;
+        }
+    }
+
+    else if (stepProgress.currentStep === "swap") {
+        // swap
+        swap(updatedArray, currentIndex - 1, currentIndex);
+        updateWorkCount(stepProgress, "Swap", stepProgress.workCount["Swap"] + 1);
+        stepProgress.hasSwapped = true;
+        stepProgress.currentIndex++;
+        stepProgress.currentStep = "compare";
+    }
+
+    if (stepProgress.currentIndex === updatedArray.length) {
+        if (stepProgress.hasSwapped) {
+            stepProgress.currentIndex = 1;
+            stepProgress.hasSwapped = false;
+        }
+        else {
+            stepProgress.sortingFinished = true;
+        }
+    }
+
+    return { updatedArray, visualizeProperty };
+}
+
+function getStepSortingFunctionFromID(algorithmID) {
+    let stepSortingFunction = null;
+    let initSortingStepProgress = null;
+    switch (algorithmID) {
+        case "bubble-sort":
+            stepSortingFunction = bubbleSortStep;
+            initSortingStepProgress = initBubbleSortStepProgress;
+            break;
+    }
+
+    return { stepSortingFunction, initSortingStepProgress };
+}
+
+export { getStepSortingFunctionFromID }

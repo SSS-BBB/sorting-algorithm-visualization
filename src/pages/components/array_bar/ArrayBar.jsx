@@ -56,6 +56,11 @@ function ArrayBar({ arrayInfo, showHover = true,
             barStyle.backgroundColor = barBackgroundColor;
         }
 
+        const barColor = visualizeProperty[element.key].color;
+        if (barColor) {
+            barStyle.color = barColor;
+        }
+
         return barStyle;
     }
 

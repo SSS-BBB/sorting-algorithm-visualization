@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
-import { getInstantSortingFunctionFromID } from "../../logics/SortingFunctions.js";
+import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID } from "../../logics/SortingFunctions.js";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort, isVisualizing = false }) {
+function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort, onSortFinished, isVisualizing = false }) {
     // state variables
     const [isInstantSorting, setIsInstantSorting] = useState(true);
     const [workCounts, setWorkCounts] = useState({});
@@ -19,6 +19,8 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
 
     // sorting
     const instantSortingFunction = getInstantSortingFunctionFromID(algorithm.id);
+    const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
+    const sortingStepProgress = useRef(null);
 
     // handler functions
     function handleStart() {
@@ -31,6 +33,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
             setWorkCounts(workCount);
             setSortingTime(elapsedTime);
             onArrayUpdated(sortedArray);
+            onSortFinished(sortedArray);
         }
     }
 
@@ -40,6 +43,25 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
         }
 
         onCheckSort(arrayInfo.normalizedArray);
+    }
+
+    function handleNextStep() {
+        if (isVisualizing) {
+            return;
+        }
+
+        if (!sortingStepProgress.current) {
+            sortingStepProgress.current = initSortingStepProgress();
+        }
+        const { updatedArray, visualizeProperty } = stepSortingFunction(arrayInfo.normalizedArray, sortingStepProgress.current);
+        setWorkCounts(sortingStepProgress.current.workCount);
+        setSortingTime(0);
+        onArrayUpdated(updatedArray, visualizeProperty);
+
+        if (sortingStepProgress.current.sortingFinished) {
+            onSortFinished(updatedArray);
+            sortingStepProgress.current = null;
+        }
     }
 
     return (
@@ -88,7 +110,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
                     <button className="start-button" onClick={handleStart}>Start</button>
                     <button className="pause-button">Pause</button>
                     <button className="reset-button">Reset</button>
-                    <button className="next-step-button">Next Step</button>
+                    <button className="next-step-button" onClick={handleNextStep}>Next Step</button>
                     <button className="check-sort-button" onClick={handleCheckSort}>Check Sort</button>
                 </div>
 

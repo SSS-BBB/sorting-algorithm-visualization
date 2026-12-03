@@ -5,12 +5,13 @@ import DataEdit from "./pages/data_edit/DataEdit.jsx"
 import AlgorithmComparison from "./pages/algorithm_comparison/AlgorithmComparison.jsx"
 import Page from "./Enums.js"
 import algorithms from "./data/algorithms.json";
-import randomArrayElement, { delayTime } from "./logics/Utils.js";
+import randomArrayElement, { delayTime, getRandomizedArrayInfo } from "./logics/Utils.js";
 import { initCheckStepProgress, checkSortStep } from "./logics/SortingFunctions.js";
 import { ChangeToEditArrayContext, VisualizePropertyContext } from "./Contexts.jsx";
 import "./App.css"
 
 // Array Initialize
+/*
 // const array = [40, 30, 20, 35, 32, 59, 46, 48, 50, 68, 79];
 const array = randomArrayElement(10, 10, 50);
 
@@ -28,6 +29,9 @@ array.map((element, index) => {
   arrayInfo.highestKey = index;
 });
 arrayInfo.normalizedArray = normalizedArrayTemp;
+*/
+
+const arrayInfo = getRandomizedArrayInfo(true, true, 10, 10, 50);
 
 function Header({ headerTitle, prevPages = [], onBackClick }) {
 
@@ -118,10 +122,17 @@ function App() {
   }
 
   // Single visualization function
-  async function handleSingleArrayUpdate(updatedNormalizedArray) {
+  function handleSingleArrayUpdate(updatedNormalizedArray, barProperty = null) {
     setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
+    if (barProperty) {
+      setVisualizeProperty(barProperty);
+    }
+  }
+
+  async function handleSortingFinished(finishedSortedArray) {
+    setIsVisualizing(true);
     await delayTime(400); // delay before check sorting
-    startCheckSorting(updatedNormalizedArray);
+    startCheckSorting(finishedSortedArray);
   }
 
   return (
@@ -140,6 +151,7 @@ function App() {
               source={selectedSingleAlgo.source}
               onArrayUpdated={handleSingleArrayUpdate}
               onCheckSort={handleCheckSort}
+              onSortFinished={handleSortingFinished}
               isVisualizing={isVisualizing}
             />
           }
