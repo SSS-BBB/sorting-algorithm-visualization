@@ -5,8 +5,7 @@ import DataEdit from "./pages/data_edit/DataEdit.jsx"
 import AlgorithmComparison from "./pages/algorithm_comparison/AlgorithmComparison.jsx"
 import Page from "./Enums.js"
 import algorithms from "./data/algorithms.json";
-import randomArrayElement, { delayTime, getRandomizedArrayInfo } from "./logics/Utils.js";
-import { initCheckStepProgress, checkSortStep } from "./logics/SortingFunctions.js";
+import { getRandomizedArrayInfo } from "./logics/Utils.js";
 import { ChangeToEditArrayContext } from "./Contexts.jsx";
 import "./App.css"
 
@@ -96,9 +95,15 @@ function App() {
   }
 
   // Single visualization function
+  /*
   function handleSingleArrayUpdate(updatedNormalizedArray) {
     setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
   }
+  */
+ function handleSortingArraySaved(savedArray) {
+  setSingleArrayInfo({...savedArray});
+ }
+
 
   return (
     <div>
@@ -112,8 +117,7 @@ function App() {
           <SingleVisualization
             arrayInfo={singleArrayInfo}
             algorithm={selectedSingleAlgo}
-            onArrayUpdated={handleSingleArrayUpdate}
-            isVisualizing={isVisualizing}
+            onArraySaved={handleSortingArraySaved}
           />
         }
         {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}

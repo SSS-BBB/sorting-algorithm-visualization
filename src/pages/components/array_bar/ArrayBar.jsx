@@ -3,7 +3,7 @@ import styles from "./ArrayBar.module.css";
 import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 
 function ArrayBar({ arrayInfo, showHover = true,
-    algorithm = null, visualizeProperty = null }) {
+    algorithm = null, visualizeProperty = null, animationDuration = 120 }) {
     
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
@@ -119,6 +119,9 @@ function ArrayBar({ arrayInfo, showHover = true,
                 const deltaX = barPrevPosition.left - barCurrentPosition.left;
 
                 if (deltaX !== 0) {
+                    // finish previous animation before doing new animation
+                    bar.getAnimations().forEach(animation => animation.finish());
+
                     // do move animation
                     bar.animate([
                         {
@@ -128,7 +131,7 @@ function ArrayBar({ arrayInfo, showHover = true,
                             transform: "translateX(0)"
                         }
                     ], {
-                        duration: 120,
+                        duration: animationDuration,
                         easing: "ease-in-out"
                     });
                 }

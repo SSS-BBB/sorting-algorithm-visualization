@@ -90,3 +90,9 @@ function getNormalizedArrayKey(normalizedArray) {
 }
 
 export { getNormalizedArrayKey }
+
+function clamp(min, prefer, max) {
+    return Math.max(min, Math.min(max, prefer));
+}
+
+export { clamp }

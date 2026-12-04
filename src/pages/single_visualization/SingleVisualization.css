@@ -32,6 +32,7 @@
     display: flex;
     flex-wrap: wrap;
     margin-bottom: 8px;
+    align-items: center;
 }
 
 .input-box input[type="checkbox"] {
@@ -85,8 +86,23 @@
     color: black;
 }
 
+.single-bottom-button {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.single-bottom-button button {
+    margin-top: 5px;
+}
+
 .compare-mode-button {
     background-color: var(--primary-color);
+}
+
+.save-array-button {
+    background-color: green;
+    color: white;
+    margin-left: 8px;
 }
 
 .single-work-count-container {
