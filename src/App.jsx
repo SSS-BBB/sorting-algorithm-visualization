@@ -7,7 +7,7 @@ import Page from "./Enums.js"
 import algorithms from "./data/algorithms.json";
 import randomArrayElement, { delayTime, getRandomizedArrayInfo } from "./logics/Utils.js";
 import { initCheckStepProgress, checkSortStep } from "./logics/SortingFunctions.js";
-import { ChangeToEditArrayContext, VisualizePropertyContext } from "./Contexts.jsx";
+import { ChangeToEditArrayContext } from "./Contexts.jsx";
 import "./App.css"
 
 // Array Initialize
@@ -95,44 +95,9 @@ function App() {
     setCurrentPage(Page.DATA_EDIT);
   }
 
-  // check sorting
-  async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
-    setIsVisualizing(true);
-
-    let checkDone = false;
-    const stepProgress = initCheckStepProgress(arrayToCheck);
-    setVisualizeProperty(stepProgress.visualizeProperty);
-    while (!checkDone) {
-      await delayTime(delay);
-      checkDone = checkSortStep(arrayToCheck, stepProgress);
-      setVisualizeProperty(stepProgress.visualizeProperty);
-    }
-
-    await delayTime(finsihedDelay);
-    setVisualizeProperty({});
-    setIsVisualizing(false);
-  }
-
-  function handleCheckSort(arrayToCheck) {
-    if (isVisualizing) {
-      return;
-    }
-
-    startCheckSorting(arrayToCheck);
-  }
-
   // Single visualization function
-  function handleSingleArrayUpdate(updatedNormalizedArray, barProperty = null) {
+  function handleSingleArrayUpdate(updatedNormalizedArray) {
     setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
-    if (barProperty) {
-      setVisualizeProperty(barProperty);
-    }
-  }
-
-  async function handleSortingFinished(finishedSortedArray) {
-    setIsVisualizing(true);
-    await delayTime(400); // delay before check sorting
-    startCheckSorting(finishedSortedArray);
   }
 
   return (
@@ -140,24 +105,19 @@ function App() {
       <Header headerTitle={headerTitles[headerTitles.length - 1]} prevPages={prevPages} onBackClick={handleBackClick} />
 
       <ChangeToEditArrayContext.Provider value={changeToEditArrayPage}>
-        <VisualizePropertyContext.Provider value={visualizeProperty}>
-          {currentPage === Page.ALGORITHM_SELECTION &&
-            <AlgorithmSelection onAlgorithmSelect={handleAlgorithmSelect} />
-          }
-          {currentPage === Page.SINGLE_VISUALIZATION &&
-            <SingleVisualization
-              arrayInfo={singleArrayInfo}
-              algorithm={selectedSingleAlgo}
-              source={selectedSingleAlgo.source}
-              onArrayUpdated={handleSingleArrayUpdate}
-              onCheckSort={handleCheckSort}
-              onSortFinished={handleSortingFinished}
-              isVisualizing={isVisualizing}
-            />
-          }
-          {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
-          {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
-        </VisualizePropertyContext.Provider>
+        {currentPage === Page.ALGORITHM_SELECTION &&
+          <AlgorithmSelection onAlgorithmSelect={handleAlgorithmSelect} />
+        }
+        {currentPage === Page.SINGLE_VISUALIZATION &&
+          <SingleVisualization
+            arrayInfo={singleArrayInfo}
+            algorithm={selectedSingleAlgo}
+            onArrayUpdated={handleSingleArrayUpdate}
+            isVisualizing={isVisualizing}
+          />
+        }
+        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
+        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
       </ChangeToEditArrayContext.Provider>
     </div>
   );

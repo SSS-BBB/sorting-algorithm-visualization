@@ -1,13 +1,16 @@
 import { useState, useRef } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
-import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID } from "../../logics/SortingFunctions.js";
+import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID, initCheckStepProgress, checkSortStep } from "../../logics/SortingFunctions.js";
+import { delayTime } from "../../logics/Utils.js";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort, onSortFinished, isVisualizing = false }) {
+function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated }) {
     // state variables
     const [isInstantSorting, setIsInstantSorting] = useState(true);
     const [workCounts, setWorkCounts] = useState({});
     const [sortingTime, setSortingTime] = useState(0);
+    const [isVisualizing, setIsVisualizing] = useState(false);
+    const [visualizeProperty, setVisualizeProperty] = useState({});
 
     // list items
     const workCountListItems = Object.entries(workCounts).map(
@@ -22,6 +25,24 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
     const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
     const sortingStepProgress = useRef(null);
 
+    // check sorting
+    async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
+        setIsVisualizing(true);
+
+        let checkDone = false;
+        const stepProgress = initCheckStepProgress(arrayToCheck);
+        setVisualizeProperty(stepProgress.visualizeProperty);
+        while (!checkDone) {
+            await delayTime(delay);
+            checkDone = checkSortStep(arrayToCheck, stepProgress);
+            setVisualizeProperty(stepProgress.visualizeProperty);
+        }
+
+        await delayTime(finsihedDelay);
+        setVisualizeProperty({});
+        setIsVisualizing(false);
+    }
+
     // handler functions
     function handleStart() {
         if (isVisualizing) {
@@ -33,7 +54,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
             setWorkCounts(workCount);
             setSortingTime(elapsedTime);
             onArrayUpdated(sortedArray);
-            onSortFinished(sortedArray);
+            handleSortingFinished(sortedArray);
         }
     }
 
@@ -42,7 +63,13 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
             return;
         }
 
-        onCheckSort(arrayInfo.normalizedArray);
+        startCheckSorting(arrayInfo.normalizedArray);
+    }
+
+    async function handleSortingFinished(finishedSortedArray) {
+        setIsVisualizing(true);
+        await delayTime(400); // delay before check sorting
+        startCheckSorting(finishedSortedArray);
     }
 
     function handleNextStep() {
@@ -56,10 +83,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
         const { updatedArray, visualizeProperty } = stepSortingFunction(arrayInfo.normalizedArray, sortingStepProgress.current);
         setWorkCounts(sortingStepProgress.current.workCount);
         setSortingTime(0);
-        onArrayUpdated(updatedArray, visualizeProperty);
+        onArrayUpdated(updatedArray);
+        setVisualizeProperty(visualizeProperty);
 
         if (sortingStepProgress.current.sortingFinished) {
-            onSortFinished(updatedArray);
+            handleSortingFinished(updatedArray);
             sortingStepProgress.current = null;
         }
     }
@@ -70,7 +98,8 @@ function SingleVisualization({ arrayInfo, algorithm, onArrayUpdated, onCheckSort
                 <ArrayBar
                     arrayInfo={arrayInfo}
                     algorithm={algorithm}
-                    showHover={!isVisualizing} />
+                    showHover={!isVisualizing}
+                    visualizeProperty={visualizeProperty} />
             </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>

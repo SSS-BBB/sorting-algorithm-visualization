@@ -1,13 +1,12 @@
 import { useContext, useRef, useLayoutEffect } from "react";
 import styles from "./ArrayBar.module.css";
-import { ChangeToEditArrayContext, VisualizePropertyContext } from "../../../Contexts.jsx";
+import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 
 function ArrayBar({ arrayInfo, showHover = true,
-    algorithm = null }) {
+    algorithm = null, visualizeProperty = null }) {
     
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
-    const visualizeProperty = useContext(VisualizePropertyContext);
 
     // ref variables
     const barNodes = useRef(new Map());
