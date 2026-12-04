@@ -13,8 +13,9 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     const [workCounts, setWorkCounts] = useState({});
     const [sortingTime, setSortingTime] = useState(0);
     const [sortingDelay, setSortingDelay] = useState(minSortingDelay);
-    const [isVisualizing, setIsVisualizing] = useState(false);
+    const [workingOn, setWorkingOn] = useState(null);
     const [visualizeProperty, setVisualizeProperty] = useState({});
+    const [isPause, setIsPause] = useState(false);
 
     // list items
     const workCountListItems = Object.entries(workCounts).map(
@@ -29,10 +30,14 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
     const sortingStepProgress = useRef(null);
     const sortingArrayRef = useRef(sortingArrayInfo.normalizedArray);
+    const isPauseRef = useRef(isPause);
+    const continueRef = useRef(null); // resolve in Promise
+    const isResetRef = useRef(false);
+    const sortingOneStepRef = useRef(null); // resolve to allow reset
 
     // check sorting
     async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
-        setIsVisualizing(true);
+        setWorkingOn("check");
 
         let checkDone = false;
         const stepProgress = initCheckStepProgress(arrayToCheck);
@@ -45,7 +50,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
         await delayTime(finsihedDelay);
         setVisualizeProperty({});
-        setIsVisualizing(false);
+        setWorkingOn(null);
     }
 
     // delay sorting
@@ -56,12 +61,23 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         }
 
         // initialize
-        setIsVisualizing(true);
+        setWorkingOn("sort");
         sortingStepProgress.current = initSortingStepProgress();
         sortingArrayRef.current = sortingArrayInfo.normalizedArray;
         setSortingTime(0);
 
         while (!sortingStepProgress.current.sortingFinished) {
+
+            if (isPauseRef.current) {
+                await waitUntilContinue();
+            }
+
+            if (isResetRef.current && sortingOneStepRef.current) {
+                sortingOneStepRef.current();
+                sortingOneStepRef.current = null;
+                return;
+            }
+
             const { updatedArray, visualizeProperty } = stepSortingFunction(sortingArrayRef.current, sortingStepProgress.current);
             setWorkCounts(sortingStepProgress.current.workCount);
             setSortingArrayInfo({ ...sortingArrayInfo, normalizedArray: updatedArray });
@@ -73,12 +89,26 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         handleSortingFinished(sortingArrayRef.current, sortingStepProgress.current.startTime);
         sortingStepProgress.current = null;
 
-        // when sorting finished handleSortingFinished will starts check sorting which will set isVisualizing to false after checking is finished
+        // when sorting finished handleSortingFinished will starts check sorting which will set working on to null after checking is finished
+    }
+
+    // wait
+    function waitUntilContinue() {
+        return new Promise(resolve => {
+            continueRef.current = resolve;
+        });
+    }
+
+    function waitSorting() {
+        // wait for sorting to be allowed to reset
+        return new Promise(resolve => {
+            sortingOneStepRef.current = resolve;
+        });
     }
 
     // handler functions
     function handleStart() {
-        if (isVisualizing) {
+        if (workingOn) {
             return;
         }
 
@@ -96,7 +126,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     }
 
     function handleCheckSort() {
-        if (isVisualizing) {
+        if (workingOn) {
             return;
         }
 
@@ -104,7 +134,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     }
 
     async function handleSortingFinished(finishedSortedArray, startTime = null) {
-        setIsVisualizing(true);
+        setWorkingOn("check");
         setVisualizeProperty({});
         // calculate time
         if (startTime) {
@@ -115,7 +145,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     }
 
     function handleNextStep() {
-        if (isVisualizing) {
+        if (workingOn) {
             return;
         }
 
@@ -135,6 +165,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     }
 
     function handleDelaySortingChanged(event) {
+        if (workingOn) {
+            // TODO: (Optional) tell user not to adjust the delay while visualizing
+            return;
+        }
+
         const delayInput = Number(event.target.value);
         if (delayInput < minSortingDelay) {
             // TODO: (Optional) tell user that sorting delay time cannot be less than or equals to minimum sorting delay.
@@ -143,15 +178,56 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         setSortingDelay(delayInput);
     }
 
+    function handlePause() {
+        isPauseRef.current = !isPauseRef.current;
+        setIsPause(isPauseRef.current);
+
+        if (!isPauseRef.current && continueRef.current) {
+            // continue clicked
+            continueRef.current();
+            continueRef.current = null;
+        }
+    }
+
+    async function handleReset() {
+        if (workingOn && workingOn !== "sort") {
+            return;
+        }
+
+        if (workingOn === "sort") {
+            // wait for sorting to be ready to reset
+            isResetRef.current = true;
+            if (isPauseRef.current && continueRef.current) {
+                // if sorting is pause, continue
+                isPauseRef.current = false;
+                continueRef.current();
+                continueRef.current = null;
+            }
+            await waitSorting();
+        }
+
+        // reset
+        setSortingArrayInfo(arrayInfo);
+        isPauseRef.current = false;
+        setIsPause(false);
+        sortingStepProgress.current = null;
+        setWorkingOn(null);
+        isResetRef.current = false;
+        setWorkCounts({});
+        setSortingTime(0);
+        setVisualizeProperty({});
+        isResetRef.current = false;
+    }
+
     return (
         <div className="single-visualization">
             <div className="single-visualize-bar-container">
                 <ArrayBar
                     arrayInfo={sortingArrayInfo}
                     algorithm={algorithm}
-                    showHover={!isVisualizing}
+                    showHover={!workingOn}
                     visualizeProperty={visualizeProperty}
-                    animationDuration={sortingDelay*0.8} />
+                    animationDuration={sortingDelay * 0.8} />
             </div>
             <div className="details">
                 <h3 className="detail-heading">Time Complexity</h3>
@@ -194,8 +270,8 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
                 <div className="button-box">
                     <button className="start-button" onClick={handleStart}>Start</button>
-                    <button className="pause-button">Pause</button>
-                    <button className="reset-button">Reset</button>
+                    <button className="pause-button" onClick={handlePause}>{isPause ? "Continue" : "Pause"}</button>
+                    <button className="reset-button" onClick={handleReset}>Reset</button>
                     <button className="next-step-button" onClick={handleNextStep}>Next Step</button>
                     <button className="check-sort-button" onClick={handleCheckSort}>Check Sort</button>
                 </div>
