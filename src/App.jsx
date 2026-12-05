@@ -46,8 +46,6 @@ function App() {
   const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
   const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
   const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
-  const [isVisualizing, setIsVisualizing] = useState(false);
-  const [visualizeProperty, setVisualizeProperty] = useState({});
 
   // Single Visualization state variables
   const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);

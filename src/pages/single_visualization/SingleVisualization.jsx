@@ -5,7 +5,7 @@ import { delayTime } from "../../logics/Utils.js";
 import "./SingleVisualization.css";
 
 function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
-    const minSortingDelay = 100;
+    const minSortingDelay = 1;
 
     // state variables
     const [sortingArrayInfo, setSortingArrayInfo] = useState(arrayInfo);
@@ -198,7 +198,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
             // wait for sorting to be ready to reset
             isResetRef.current = true;
             if (isPauseRef.current && continueRef.current) {
-                // if sorting is pause, continue
+                // if sorting is paused, continue
                 isPauseRef.current = false;
                 continueRef.current();
                 continueRef.current = null;

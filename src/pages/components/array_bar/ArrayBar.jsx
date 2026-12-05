@@ -2,6 +2,9 @@ import { useContext, useRef, useLayoutEffect } from "react";
 import styles from "./ArrayBar.module.css";
 import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 
+// if animation duration is less than its minimum, 
+// bar moving animation will not be played
+const minAnimationDuration = 80;
 function ArrayBar({ arrayInfo, showHover = true,
     algorithm = null, visualizeProperty = null, animationDuration = 120 }) {
     
@@ -103,6 +106,10 @@ function ArrayBar({ arrayInfo, showHover = true,
             return;
         }
 
+        if (animationDuration < minAnimationDuration) {
+            return;
+        }
+
         // move animation logic
         arrayInfo.normalizedArray.forEach((element) => {
             const bar = barNodes.current.get(element.key);
@@ -141,7 +148,7 @@ function ArrayBar({ arrayInfo, showHover = true,
             prevPositions.current.set(element.key, barCurrentPosition);
 
         });
-    }, [arrayInfo.normalizedArray]);
+    }, [arrayInfo.normalizedArray, animationDuration]);
 
     const containerClassName = `${styles["array-bar"]} ${showHover ? styles["show-hover"] : ""}`;
 
