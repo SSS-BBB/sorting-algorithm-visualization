@@ -16,6 +16,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     const [workingOn, setWorkingOn] = useState(null);
     const [visualizeProperty, setVisualizeProperty] = useState({});
     const [isPause, setIsPause] = useState(false);
+    const [isAscending, setIsAscending] = useState(true);
 
     // list items
     const workCountListItems = Object.entries(workCounts).map(
@@ -35,13 +36,27 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     const isResetRef = useRef(false);
     const sortingOneStepRef = useRef(null); // resolve to allow reset
 
+    function updateValueToCompare(selectAscending) {
+        // if ascending value to compare will be value multiplied by 1
+        // if descending it will be multiplied by -1
+        const multiple = selectAscending ? 1 : -1;
+        const updatedArray = sortingArrayInfo.normalizedArray.map(element => ({
+            ...element,
+            valueToCompare: element.value * multiple
+        }));
+        setSortingArrayInfo({
+            ...sortingArrayInfo,
+            normalizedArray: updatedArray
+        });
+    }
+
     // check sorting
     async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
         if (!initCheckStepProgress || !checkSortStep) {
             console.error("Missing functions. Unable to start check sorting.");
             return;
         }
-        
+
         setWorkingOn("check");
 
         let checkDone = false;
@@ -241,6 +256,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         setSortingTime(0);
         setVisualizeProperty({});
         isResetRef.current = false;
+        setIsAscending(true);
     }
 
     function handleSave() {
@@ -250,6 +266,13 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         }
 
         onArraySaved(sortingArrayInfo)
+    }
+
+    function handleOrderTypeSelected(event) {
+        const selectAscending = event.target.value === "true";
+        setIsAscending(selectAscending);
+
+        updateValueToCompare(selectAscending);
     }
 
     return (
@@ -284,9 +307,12 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
                 <div className="input-box">
                     <h5>Order Type</h5>
-                    <select name="order-type">
-                        <option value="ascending">Ascending</option>
-                        <option value="descending">Descending</option>
+                    <select
+                        name="order-type"
+                        value={isAscending}
+                        onChange={handleOrderTypeSelected} >
+                        <option value={true}>Ascending</option>
+                        <option value={false}>Descending</option>
                     </select>
                 </div>
 
