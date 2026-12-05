@@ -6,6 +6,15 @@ function calculateTotalWork(workCounts) {
     workCounts["Total work"] = totalWork;
 }
 
+function getTotalWorkCount(workCounts) {
+    // calculate total work count without updating
+    let totalWork = 0;
+    Object.values(workCounts).forEach(count => {
+        totalWork += count;
+    });
+    return totalWork;
+}
+
 function initVisualizeProperty(normalizedArray) {
     const arrayKeys = new Set(
         normalizedArray.map(element => element.key)
@@ -61,7 +70,7 @@ function checkSortStep(normalizedArray, stepProgress) {
     }
 
     let checkDone = false;
-    if (normalizedArray[currentIndex].value >= normalizedArray[currentIndex - 1].value) {
+    if (normalizedArray[currentIndex].valueToCompare >= normalizedArray[currentIndex - 1].valueToCompare) {
         updateVisualizeProperty(stepProgress, normalizedArray[currentIndex].key, "backgroundColor", "greenyellow");
         if (currentIndex === normalizedArray.length - 1) {
             checkDone = true;
@@ -104,7 +113,7 @@ function instantBubbleSort(normalizedArray) {
         hasSwapped = false;
         for (let i = 1; i < sortedArray.length; i++) {
             workCount["Comparison"]++;
-            if (sortedArray[i - 1].value > sortedArray[i].value) {
+            if (sortedArray[i - 1].valueToCompare > sortedArray[i].valueToCompare) {
                 swap(sortedArray, i - 1, i);
                 workCount["Swap"]++;
                 hasSwapped = true;
@@ -124,11 +133,44 @@ function instantBubbleSort(normalizedArray) {
     return { sortedArray, workCount, elapsedTime };
 }
 
+function instantInsertionSort(normalizedArray) {
+    const sortedArray = [...normalizedArray];
+
+    // work count
+    const workCount = {
+        Comparison: 0,
+        Swap: 0
+    }
+
+    // insertion sort
+    const startTime = Date.now();
+    for (let i = 1; i < sortedArray.length; i++) {
+        for (let j = i; j > 0; j--) {
+            workCount.Comparison++;
+            if (sortedArray[j - 1].valueToCompare > sortedArray[j].valueToCompare) {
+                swap(sortedArray, j - 1, j);
+                workCount.Swap++;
+            }
+            else {
+                break;
+            }
+        }
+    }
+    const endTime = Date.now();
+    const elapsedTime = endTime - startTime;
+
+    calculateTotalWork(workCount);
+    return { sortedArray, workCount, elapsedTime };
+}
+
 function getInstantSortingFunctionFromID(algorithmID) {
     let sortingFunction = null;
     switch (algorithmID) {
         case "bubble-sort":
             sortingFunction = instantBubbleSort;
+            break;
+        case "insertion-sort":
+            sortingFunction = instantInsertionSort;
             break;
     }
 
@@ -178,14 +220,14 @@ function bubbleSortStep(normalizedArray, stepProgress) {
     const compareColor = "var(--secondary-font-color)";
 
     // start bubble sort step
-    updateWorkCount(stepProgress, "Comparison", stepProgress.workCount["Comparison"] + 1);
     visualizeProperty[updatedArray[currentIndex - 1].key].backgroundColor = compareBackgroundColor;
     visualizeProperty[updatedArray[currentIndex - 1].key].color = compareColor;
     visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
     visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
     
     if (stepProgress.currentStep === "compare") {
-        if (updatedArray[currentIndex - 1].value > updatedArray[currentIndex].value) {
+        updateWorkCount(stepProgress, "Comparison", stepProgress.workCount["Comparison"] + 1);
+        if (updatedArray[currentIndex - 1].valueToCompare > updatedArray[currentIndex].valueToCompare) {
             stepProgress.currentStep = "swap";
         }
         else {
@@ -208,11 +250,23 @@ function bubbleSortStep(normalizedArray, stepProgress) {
             stepProgress.hasSwapped = false;
         }
         else {
+            // done sorting
             stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
         }
     }
 
     return { updatedArray, visualizeProperty };
+}
+
+function initInsertionSortStepProgress() {
+    
+}
+
+function insertionSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
 }
 
 function getStepSortingFunctionFromID(algorithmID) {
@@ -222,6 +276,10 @@ function getStepSortingFunctionFromID(algorithmID) {
         case "bubble-sort":
             stepSortingFunction = bubbleSortStep;
             initSortingStepProgress = initBubbleSortStepProgress;
+            break;
+        case "insertion-sort":
+            stepSortingFunction = insertionSortStep;
+            initSortingStepProgress = initInsertionSortStepProgress;
             break;
     }
 

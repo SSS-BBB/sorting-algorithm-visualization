@@ -44,11 +44,11 @@ function Header({ headerTitle, prevPages = [], onBackClick }) {
 
 function App() {
   const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
-  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Insertion sort"]);
   const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
 
   // Single Visualization state variables
-  const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
+  const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[1]);
   const [singleArrayInfo, setSingleArrayInfo] = useState(arrayInfo);
 
   // Data Edit state variables

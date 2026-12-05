@@ -50,7 +50,7 @@ function getRandomizedArrayInfo(defaultShowNumberStatus, defaultShowIndexStatus,
     for (let i = 0; i < n; i++) {
         const randomNumber = roundToDecimal(Math.random() * (maxElement - minElement) + minElement, decimalDigits);
         arrayInfo.normalizedArray.push({
-            key: i, value: randomNumber
+            key: i, value: randomNumber, valueToCompare: randomNumber
         });
         arrayInfo.highestKey = i;
     }

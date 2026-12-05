@@ -9,7 +9,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
     // state variables
     const [sortingArrayInfo, setSortingArrayInfo] = useState(arrayInfo);
-    const [isInstantSorting, setIsInstantSorting] = useState(false);
+    const [isInstantSorting, setIsInstantSorting] = useState(true);
     const [workCounts, setWorkCounts] = useState({});
     const [sortingTime, setSortingTime] = useState(0);
     const [sortingDelay, setSortingDelay] = useState(minSortingDelay);
@@ -37,6 +37,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
     // check sorting
     async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
+        if (!initCheckStepProgress || !checkSortStep) {
+            console.error("Missing functions. Unable to start check sorting.");
+            return;
+        }
+        
         setWorkingOn("check");
 
         let checkDone = false;
@@ -57,6 +62,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     async function startDelaySorting() {
         if (sortingDelay < minSortingDelay) {
             console.error(`Sorting Delay cannot be less than ${minSortingDelay}`);
+            return;
+        }
+
+        if (!initSortingStepProgress || !stepSortingFunction) {
+            console.error("Missing functions. Unable to start delay sorting.");
             return;
         }
 
@@ -113,6 +123,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         }
 
         if (isInstantSorting) {
+            if (!instantSortingFunction) {
+                console.error("Missing a function. Unable to do instant sorting.");
+                return;
+            }
+
             const { sortedArray, workCount, elapsedTime } = instantSortingFunction(sortingArrayInfo.normalizedArray);
             setWorkCounts(workCount);
             setSortingTime(elapsedTime);
@@ -149,6 +164,11 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
             return;
         }
 
+        if (!initSortingStepProgress || !stepSortingFunction) {
+            console.error("Missing functions. Unable to do next step of sorting.");
+            return;
+        }
+
         if (!sortingStepProgress.current) {
             sortingStepProgress.current = initSortingStepProgress();
         }
@@ -179,6 +199,10 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
     }
 
     function handlePause() {
+        if (workingOn !== "sort") {
+            return;
+        }
+
         isPauseRef.current = !isPauseRef.current;
         setIsPause(isPauseRef.current);
 
@@ -217,6 +241,15 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         setSortingTime(0);
         setVisualizeProperty({});
         isResetRef.current = false;
+    }
+
+    function handleSave() {
+        if (!onArraySaved) {
+            console.error("Missing a function. Unable to save the array.");
+            return;
+        }
+
+        onArraySaved(sortingArrayInfo)
     }
 
     return (
@@ -293,7 +326,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
                     <button className="compare-mode-button">Compare mode</button>
                     <button
                         className="save-array-button"
-                        onClick={() => onArraySaved(sortingArrayInfo)}
+                        onClick={handleSave}
                     >
                         Save Array
                     </button>
