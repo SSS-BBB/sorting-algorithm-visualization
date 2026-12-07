@@ -224,7 +224,7 @@ function bubbleSortStep(normalizedArray, stepProgress) {
     visualizeProperty[updatedArray[currentIndex - 1].key].color = compareColor;
     visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
     visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
-    
+
     if (stepProgress.currentStep === "compare") {
         updateWorkCount(stepProgress, "Comparison", stepProgress.workCount["Comparison"] + 1);
         if (updatedArray[currentIndex - 1].valueToCompare > updatedArray[currentIndex].valueToCompare) {
@@ -261,12 +261,117 @@ function bubbleSortStep(normalizedArray, stepProgress) {
 }
 
 function initInsertionSortStepProgress() {
-    
+    const initIndex = 1;
+    return {
+        startTime: Date.now(),
+        currentIndex: initIndex,
+        lastPartialSortedIndex: 0,
+        currentStep: "show_partial", // compare, swap
+        hasSwapped: false,
+        sortingFinished: false,
+        workCount: {
+            Comparison: 0,
+            Swap: 0
+        }
+    };
 }
 
 function insertionSortStep(normalizedArray, stepProgress) {
     const updatedArray = [...normalizedArray];
     const visualizeProperty = initVisualizeProperty(updatedArray);
+
+    // check
+    if (!stepProgress) {
+        console.log("Unable to proceed insertion sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.sortingFinished) {
+        return { updatedArray, visualizeProperty };
+    }
+
+    const currentIndex = stepProgress.currentIndex;
+    if (currentIndex < 0 || currentIndex > normalizedArray.length - 1) {
+        console.log("Current index is out of array's bound. Unable to proceed insertion sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    const lastPartialSortedIndex = stepProgress.lastPartialSortedIndex
+    if (lastPartialSortedIndex < 0 || lastPartialSortedIndex > normalizedArray.length - 1) {
+        console.log("Last partial sorted index is out of array's bound. Unable to proceed insertion sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    const compareBackgroundColor = "var(--secondary-color)";
+    const compareColor = "var(--secondary-font-color)";
+    const partialBackgroundColor = "greenyellow";
+    const partialColor = "black";
+
+    // insertion sort step
+    // change color for elements that are in partial sorted array
+    for (let i = 0; i <= lastPartialSortedIndex; i++) {
+        const elementKey = updatedArray[i].key;
+        visualizeProperty[elementKey].backgroundColor = partialBackgroundColor;
+        visualizeProperty[elementKey].color = partialColor;
+    }
+
+    if (stepProgress.currentStep === "show_partial") {
+        // new element has been added to partial sorted array
+        stepProgress.currentIndex = lastPartialSortedIndex + 1;
+
+        // check sorting finished
+        if (stepProgress.currentIndex === updatedArray.length) {
+            stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
+        }
+        else {
+            stepProgress.currentStep = "compare";
+        }
+
+    }
+
+    else if (stepProgress.currentStep === "compare") {
+        // update visualize property
+        if (currentIndex > 0) {
+            visualizeProperty[updatedArray[currentIndex - 1].key].backgroundColor = compareBackgroundColor;
+            visualizeProperty[updatedArray[currentIndex - 1].key].color = compareColor;
+
+            // update work count only when current index is not 0
+            updateWorkCount(stepProgress, "Comparison", stepProgress.workCount["Comparison"] + 1);
+        }
+        visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
+
+        // swap to the first element of the array
+        // or current element is in the correct position in partial sorted array
+        if (currentIndex === 0 || updatedArray[currentIndex - 1].valueToCompare <= updatedArray[currentIndex].valueToCompare) {
+            // no need to swap, increase last partial sorted index and compare the next element that's not in partial sorted array
+            stepProgress.lastPartialSortedIndex++;
+            stepProgress.currentStep = "show_partial";
+        }
+
+        // compare current element to its previous element (current index - 1)
+        else if (updatedArray[currentIndex - 1].valueToCompare > updatedArray[currentIndex].valueToCompare) {
+            // need swap
+            stepProgress.currentStep = "swap";
+        }
+    }
+
+    else if (stepProgress.currentStep === "swap") {
+        // swap current element with its previous element
+        // currentIndex 0 is already checked in "compare" step
+        visualizeProperty[updatedArray[currentIndex - 1].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[currentIndex - 1].key].color = compareColor;
+        visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
+        swap(updatedArray, currentIndex - 1, currentIndex);
+        updateWorkCount(stepProgress, "Swap", stepProgress.workCount["Swap"] + 1);
+        stepProgress.currentIndex = currentIndex - 1;
+        stepProgress.currentStep = "compare";
+    }
+
+    return { updatedArray, visualizeProperty };
 }
 
 function getStepSortingFunctionFromID(algorithmID) {

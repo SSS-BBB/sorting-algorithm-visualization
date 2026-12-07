@@ -9,10 +9,10 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
 
     // state variables
     const [sortingArrayInfo, setSortingArrayInfo] = useState(arrayInfo);
-    const [isInstantSorting, setIsInstantSorting] = useState(true);
+    const [isInstantSorting, setIsInstantSorting] = useState(false);
     const [workCounts, setWorkCounts] = useState({});
     const [sortingTime, setSortingTime] = useState(0);
-    const [sortingDelay, setSortingDelay] = useState(minSortingDelay);
+    const [sortingDelay, setSortingDelay] = useState(100);
     const [workingOn, setWorkingOn] = useState(null);
     const [visualizeProperty, setVisualizeProperty] = useState({});
     const [isPause, setIsPause] = useState(false);
