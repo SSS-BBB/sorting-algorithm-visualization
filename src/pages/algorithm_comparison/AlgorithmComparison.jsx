@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import styles from "./AlgorithmComparison.module.css";
+import { ChangeToEditArrayContext } from "../../Contexts.jsx";
 
 function getCompareInfoList(arrayInfoList, algorithmList) {
     // create compare info array which contains array info, algorithm, visualize property, and work count
@@ -35,12 +36,25 @@ function getWorkCountListItem(workCount) {
 }
 
 function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditIndex }) {
+    // state variables
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
 
-    function handleEditArrayClicked(toEditIndex) {
+    // context variables
+    const changeToEditArray = useContext(ChangeToEditArrayContext);
+
+    function handleEditArrayClicked(toEditIndexes) {
         if (onAddToEditIndex) {
-            onAddToEditIndex(toEditIndex);
+            onAddToEditIndex(toEditIndexes);
         }
+    }
+
+    function handleEditArrayForAll() {
+        if (onAddToEditIndex) {
+            onAddToEditIndex(
+                defaultArrayInfoList.map((_, i) => i)
+            );
+        }
+        changeToEditArray(null, compareInfoList[0].arrayInfo);
     }
 
     const compareItems = compareInfoList.map((element, index) =>
@@ -48,7 +62,7 @@ function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditI
             <ArrayBar
                 arrayInfo={element.arrayInfo}
                 algorithm={element.algorithm}
-                onEditArrayClicked={() => handleEditArrayClicked(index)} />
+                onEditArrayClicked={() => handleEditArrayClicked([index])} />
             <div className={styles["compare-detail"]}>
                 <h3>{element.algorithm.name}</h3>
                 <p>n = {element.arrayInfo.normalizedArray.length}</p>
@@ -62,7 +76,10 @@ function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditI
 
     return (
         <div className={styles["algorithm-comparison"]}>
-            <button className={styles["edit-all-button"]}>
+            <button
+                className={styles["edit-all-button"]}
+                onClick={handleEditArrayForAll}
+            >
                 Edit Array for all
             </button>
 

@@ -50,12 +50,12 @@ function App() {
 
     else if (prevPages[prevPages.length - 1] === Page.ALGORITHM_COMPARISON && toEditIndexes.length > 0) {
       // save array for some/all algorithms
+      const editedArrayInfoList = [...arrayInfoList];
       for (const index of toEditIndexes) {
         if (index < 0 || index >= arrayInfoList.length) continue;
-        setArrayInfoList(arrayInfoList.map((element, i) =>
-          i === index ? editedArrayInfo : element
-        ));
+        editedArrayInfoList[index] = editedArrayInfo;
       }
+      setArrayInfoList(editedArrayInfoList);
       setToEditIndexes([]); // clear to edit indexes
       handleBackClick();
     }
@@ -91,7 +91,8 @@ function App() {
     else if (currentPage === Page.ALGORITHM_COMPARISON && selectedArrayInfo) {
       setToEditArrayInfo(selectedArrayInfo);
     }
-    addHeaderAndPrevPage(`Data Edit for ${algorithm.name}`, currentPage);
+    const algorithmName = algorithm ? "for " + algorithm.name : "";
+    addHeaderAndPrevPage(`Data Edit ${algorithmName}`, currentPage);
     setCurrentPage(Page.DATA_EDIT);
   }
 
@@ -101,8 +102,8 @@ function App() {
   }
 
   // Algorithm comparison function
-  function handleAddToEditIndex(index) {
-    setToEditIndexes([...toEditIndexes, index]);
+  function handleAddToEditIndex(indexes) {
+    setToEditIndexes([...toEditIndexes, ...indexes]);
   }
 
 
