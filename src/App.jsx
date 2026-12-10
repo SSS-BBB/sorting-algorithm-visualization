@@ -10,27 +10,10 @@ import { ChangeToEditArrayContext } from "./Contexts.jsx";
 import "./App.css"
 
 // Array Initialize
-/*
-// const array = [40, 30, 20, 35, 32, 59, 46, 48, 50, 68, 79];
-const array = randomArrayElement(10, 10, 50);
-
-// add key to each element and convert each element to be from 0 to 1 proportional to its value
-const arrayInfo = {};
-arrayInfo.showNumber = true;
-arrayInfo.showIndex = true;
-
-const normalizedArrayTemp = [];
-array.map((element, index) => {
-  const normalizedElement = {};
-  normalizedElement.key = index;
-  normalizedElement.value = element;
-  normalizedArrayTemp.push(normalizedElement);
-  arrayInfo.highestKey = index;
-});
-arrayInfo.normalizedArray = normalizedArrayTemp;
-*/
-
 const arrayInfo = getRandomizedArrayInfo(true, true, 10, 10, 50);
+
+// default array in algorithm comparison page
+const defaultCompareArrayInfo = getRandomizedArrayInfo(false, false, 10, 10, 50);
 
 function Header({ headerTitle, prevPages = [], onBackClick }) {
 
@@ -43,20 +26,37 @@ function Header({ headerTitle, prevPages = [], onBackClick }) {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
-  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Insertion sort"]);
-  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
+  const [currentPage, setCurrentPage] = useState(Page.ALGORITHM_COMPARISON);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort", "Algorithm Comparison"]);
+  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION, Page.SINGLE_VISUALIZATION]);
 
   // Single Visualization state variables
-  const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[1]);
+  const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
   const [singleArrayInfo, setSingleArrayInfo] = useState(arrayInfo);
 
   // Data Edit state variables
   const [toEditArrayInfo, setToEditArrayInfo] = useState(arrayInfo);
 
+  // Alogirthm Comparison state variables
+  const [algorithmList, setAlgorithmList] = useState([algorithms[0], algorithms[1], algorithms[0]]);
+  const [arrayInfoList, setArrayInfoList] = useState([defaultCompareArrayInfo, defaultCompareArrayInfo, defaultCompareArrayInfo]);
+  const [toEditIndexes, setToEditIndexes] = useState([]);
+
   function onDataEditSave(editedArrayInfo) {
-    if (prevPages[prevPages.length - 1] == Page.SINGLE_VISUALIZATION) {
+    if (prevPages[prevPages.length - 1] === Page.SINGLE_VISUALIZATION && editedArrayInfo) {
       setSingleArrayInfo(editedArrayInfo);
+      handleBackClick();
+    }
+
+    else if (prevPages[prevPages.length - 1] === Page.ALGORITHM_COMPARISON && toEditIndexes.length > 0) {
+      // save array for some/all algorithms
+      for (const index of toEditIndexes) {
+        if (index < 0 || index >= arrayInfoList.length) continue;
+        setArrayInfoList(arrayInfoList.map((element, i) =>
+          i === index ? editedArrayInfo : element
+        ));
+      }
+      setToEditIndexes([]); // clear to edit indexes
       handleBackClick();
     }
   }
@@ -84,23 +84,26 @@ function App() {
     setSelectedSingleAlgo(algorithm);
   }
 
-  function changeToEditArrayPage(algorithm) {
-    if (currentPage == Page.SINGLE_VISUALIZATION) {
+  function changeToEditArrayPage(algorithm, selectedArrayInfo = null) {
+    if (currentPage === Page.SINGLE_VISUALIZATION) {
       setToEditArrayInfo(singleArrayInfo);
+    }
+    else if (currentPage === Page.ALGORITHM_COMPARISON && selectedArrayInfo) {
+      setToEditArrayInfo(selectedArrayInfo);
     }
     addHeaderAndPrevPage(`Data Edit for ${algorithm.name}`, currentPage);
     setCurrentPage(Page.DATA_EDIT);
   }
 
   // Single visualization function
-  /*
-  function handleSingleArrayUpdate(updatedNormalizedArray) {
-    setSingleArrayInfo({ ...singleArrayInfo, normalizedArray: updatedNormalizedArray });
+  function handleSortingArraySaved(savedArray) {
+    setSingleArrayInfo({ ...savedArray });
   }
-  */
- function handleSortingArraySaved(savedArray) {
-  setSingleArrayInfo({...savedArray});
- }
+
+  // Algorithm comparison function
+  function handleAddToEditIndex(index) {
+    setToEditIndexes([...toEditIndexes, index]);
+  }
 
 
   return (
@@ -118,8 +121,18 @@ function App() {
             onArraySaved={handleSortingArraySaved}
           />
         }
-        {currentPage === Page.DATA_EDIT && <DataEdit arrayInfoToEdit={toEditArrayInfo} onDataEditSave={onDataEditSave} />}
-        {currentPage === Page.ALGORITHM_COMPARISON && <AlgorithmComparison arrayInfo={arrayInfo} />}
+        {currentPage === Page.DATA_EDIT &&
+          <DataEdit
+            arrayInfoToEdit={toEditArrayInfo}
+            onDataEditSave={onDataEditSave}
+            toEditIndexes={toEditIndexes} />}
+        {currentPage === Page.ALGORITHM_COMPARISON &&
+          <AlgorithmComparison
+            arrayInfo={arrayInfo}
+            algorithmList={algorithmList}
+            defaultArrayInfoList={arrayInfoList}
+            onAddToEditIndex={handleAddToEditIndex} />
+        }
       </ChangeToEditArrayContext.Provider>
     </div>
   );

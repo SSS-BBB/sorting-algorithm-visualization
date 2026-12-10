@@ -22,22 +22,6 @@
     margin-bottom: 25px;
 }
 
-/*
-@media (max-width: 1000px) {
-    .compare-container {
-        gap: 25px;
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 600px) {
-    .compare-container {
-        gap: 25px;
-        grid-template-columns: 1fr;
-    }
-}
-*/
-
 .compare-item {
     display: flex;
     height: 250px;
@@ -58,10 +42,12 @@
 }
 
 .compare-work-count {
+    list-style-type: none;
     margin-top: 5px;
+    padding-left: 0px;
 }
 
-.compare-work-count p {
+.compare-work-count li {
     margin: auto 0px;
 }
 
@@ -95,6 +81,7 @@
 
 .button-container {
     display: flex;
+    margin-bottom: 8px;
 }
 
 .button-container button {
@@ -117,5 +104,15 @@
 
 .next-step-button {
     background-color: blue;
+    color: white;
+}
+
+.check-sort-button {
+    background-color: wheat;
+    color: black;
+}
+
+.save-all-button {
+    background-color: green;
     color: white;
 }

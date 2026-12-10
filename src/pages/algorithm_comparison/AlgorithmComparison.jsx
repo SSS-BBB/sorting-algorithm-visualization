@@ -1,23 +1,61 @@
 import { useState } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import styles from "./AlgorithmComparison.module.css";
-import algorithms from "../../data/algorithms.json";
 
-function AlgorithmComparison({ arrayInfo }) {
-    const [defaultArrayInfo, setDefaultArrayInfo] = useState(arrayInfo);
+function getCompareInfoList(arrayInfoList, algorithmList) {
+    // create compare info array which contains array info, algorithm, visualize property, and work count
+    const compareInfoList = [];
+    if (arrayInfoList.length !== algorithmList.length) {
+        console.error("Array Info list and Algorithm list do not have the same size. Unable to create compare info list.");
+        return [];
+    }
 
-    const compareItems = algorithms.map(element =>
-        <li key={element.id} className={styles["compare-item"]}>
-            <ArrayBar normalizedArray={defaultArrayInfo} showNumber={false} showIndex={false} />
+    for (let i = 0; i < arrayInfoList.length; i++) {
+        const compareInfo = {
+            key: i,
+            arrayInfo: arrayInfoList[i],
+            algorithm: algorithmList[i],
+            workCount: {},
+            visualizeProperty: {}
+        };
+        compareInfoList.push(compareInfo);
+    }
+    return compareInfoList;
+}
+
+function getWorkCountListItem(workCount) {
+    const workCountListItems = Object.entries(workCount).map(
+        ([workName, count]) =>
+            <li key={workName} className="single-work-count-item">
+                {workName}: {count}
+            </li>
+    );
+
+    return workCountListItems;
+}
+
+function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditIndex }) {
+    const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
+
+    function handleEditArrayClicked(toEditIndex) {
+        if (onAddToEditIndex) {
+            onAddToEditIndex(toEditIndex);
+        }
+    }
+
+    const compareItems = compareInfoList.map((element, index) =>
+        <li key={element.key} className={styles["compare-item"]}>
+            <ArrayBar
+                arrayInfo={element.arrayInfo}
+                algorithm={element.algorithm}
+                onEditArrayClicked={() => handleEditArrayClicked(index)} />
             <div className={styles["compare-detail"]}>
-                <h3>Bubble Sort</h3>
-                <p>n = 100</p>
+                <h3>{element.algorithm.name}</h3>
+                <p>n = {element.arrayInfo.normalizedArray.length}</p>
                 <h4>Work Counts</h4>
-                <div className={styles["compare-work-count"]}>
-                    <p>Comparisons: 15</p>
-                    <p>Swaps: 12</p>
-                    <p>Total: 27</p>
-                </div>
+                <ul className={styles["compare-work-count"]}>
+                    {getWorkCountListItem(element.workCount)}
+                </ul>
             </div>
         </li>
     );
@@ -62,7 +100,10 @@ function AlgorithmComparison({ arrayInfo }) {
                 <button className={styles["pause-button"]}>Pause</button>
                 <button className={styles["reset-button"]}>Reset</button>
                 <button className={styles["next-step-button"]}>Next Step</button>
+                <button className={styles["check-sort-button"]}>Check Sort</button>
             </div>
+
+            <button className={styles["save-all-button"]}>Save All</button>
 
         </div>
     );

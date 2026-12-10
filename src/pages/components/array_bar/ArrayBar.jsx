@@ -5,9 +5,11 @@ import { ChangeToEditArrayContext } from "../../../Contexts.jsx";
 // if animation duration is less than its minimum, 
 // bar moving animation will not be played
 const minAnimationDuration = 80;
-function ArrayBar({ arrayInfo, showHover = true,
-    algorithm = null, visualizeProperty = null, animationDuration = 120 }) {
-    
+function ArrayBar({ arrayInfo, 
+    showHover = true, algorithm = null, 
+    visualizeProperty = null, onEditArrayClicked = null,
+    animationDuration = 120 }) {
+
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
 
@@ -38,7 +40,7 @@ function ArrayBar({ arrayInfo, showHover = true,
         }
     }
 
-    
+
 
     const maximumHeight = 100; // %
 
@@ -154,8 +156,12 @@ function ArrayBar({ arrayInfo, showHover = true,
 
     function handleClick() {
         if (showHover && algorithm) {
+            if (onEditArrayClicked) {
+                onEditArrayClicked();
+            }
+
             // Change to edit array page
-            changeToEditArray(algorithm);
+            changeToEditArray(algorithm, arrayInfo);
         }
     }
 

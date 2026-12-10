@@ -4,7 +4,7 @@ import algorithms from "../../data/algorithms.json";
 import { getRandomizedArrayInfo, roundToDecimal } from "../../logics/Utils.js";
 import "./DataEdit.css";
 
-function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
+function DataEdit({ arrayInfoToEdit, onDataEditSave, toEditIndexes = null }) {
 
     const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
     const [toGenerateSize, setToGenerateSize] = useState(10);
