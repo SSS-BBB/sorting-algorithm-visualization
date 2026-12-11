@@ -46,6 +46,7 @@ function AlgorithmComparison({
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
     const [isInstantSort, setIsInstantSort] = useState(true);
     const [workingOn, setWorkingOn] = useState(null);
+    const [isAscending, setIsAscending] = useState(true);
 
     // ref variables
     const selectedAlgoIndexes = useRef([compareInfoList.map((_, i) => i)]); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
@@ -88,6 +89,19 @@ function AlgorithmComparison({
         return true;
     }
 
+    function updateValueToCompare(selectAscending) {
+        const multiple = selectAscending ? 1 : -1;
+        const updatedCompareInfoList = [...compareInfoList];
+        for (let i = 0; i < updatedCompareInfoList.length; i++) {
+            const currentArray = updatedCompareInfoList[i].arrayInfo.normalizedArray;
+            for (let j = 0; j < currentArray.length; j++) {
+                currentArray[j].valueToCompare = currentArray[j].value * multiple;
+            }
+            updatedCompareInfoList[i].arrayInfo.normalizedArray = currentArray;
+        }
+        setCompareInfoList(updatedCompareInfoList);
+    }
+
     // handle functions
     function handleEditArrayClicked(toEditIndexes) {
         if (onAddToEditIndex) {
@@ -114,6 +128,12 @@ function AlgorithmComparison({
         if (isInstantSort) {
 
         }
+    }
+
+    function handleOrderTypeSelected(event) {
+        const selectAscending = event.target.value === "true";
+        setIsAscending(selectAscending);
+        updateValueToCompare(selectAscending);
     }
 
     async function handleCheckSort() {
@@ -241,9 +261,12 @@ function AlgorithmComparison({
 
             <div className={styles["input-box"]}>
                 <h5>Order type</h5>
-                <select name="order-type">
-                    <option value="ascending">Ascending</option>
-                    <option value="descending">Descending</option>
+                <select
+                    name="order-type"
+                    value={isAscending}
+                    onChange={handleOrderTypeSelected} >
+                    <option value={true}>Ascending</option>
+                    <option value={false}>Descending</option>
                 </select>
             </div>
 
