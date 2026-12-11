@@ -66,6 +66,13 @@ function App() {
     setPrevPages([...prevPages, prevPage]);
   }
 
+  function addNewAlgorithmList(algorithm) {
+    // add new algorithm for comparison page
+    setAlgorithmList([...algorithmList, algorithm]);
+    // also add new array info for the new algorithm
+    setArrayInfoList([...arrayInfoList, defaultCompareArrayInfo]);
+  }
+
   function handleBackClick() {
     if (prevPages.length == 0) {
       console.log("Back button is not supposed to be clickable when there's no previous pages.");
@@ -79,9 +86,18 @@ function App() {
   }
 
   function handleAlgorithmSelect(algorithm) {
-    setCurrentPage(Page.SINGLE_VISUALIZATION);
-    addHeaderAndPrevPage(algorithm.name, Page.ALGORITHM_SELECTION);
-    setSelectedSingleAlgo(algorithm);
+    if (prevPages[prevPages.length - 1] === Page.ALGORITHM_COMPARISON) {
+      // add new algorithm
+      addNewAlgorithmList(algorithm);
+      // change to comparison page
+      addHeaderAndPrevPage("Algorithm Comparison", Page.ALGORITHM_SELECTION);
+      setCurrentPage(Page.ALGORITHM_COMPARISON);
+    }
+    else {
+      setCurrentPage(Page.SINGLE_VISUALIZATION);
+      addHeaderAndPrevPage(algorithm.name, Page.ALGORITHM_SELECTION);
+      setSelectedSingleAlgo(algorithm);
+    }
   }
 
   function changeToEditArrayPage(algorithm, selectedArrayInfo = null) {
@@ -104,6 +120,12 @@ function App() {
   // Algorithm comparison function
   function handleAddToEditIndex(indexes) {
     setToEditIndexes([...toEditIndexes, ...indexes]);
+  }
+
+  function handleAddAlgoClicked() {
+    // change to algorithm selection page to select algorithm to add
+    addHeaderAndPrevPage("Select Algorithm", Page.ALGORITHM_COMPARISON);
+    setCurrentPage(Page.ALGORITHM_SELECTION);
   }
 
 
@@ -132,7 +154,8 @@ function App() {
             arrayInfo={arrayInfo}
             algorithmList={algorithmList}
             defaultArrayInfoList={arrayInfoList}
-            onAddToEditIndex={handleAddToEditIndex} />
+            onAddToEditIndex={handleAddToEditIndex}
+            onAddAlgoClicked={handleAddAlgoClicked} />
         }
       </ChangeToEditArrayContext.Provider>
     </div>

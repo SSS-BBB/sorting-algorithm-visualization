@@ -35,7 +35,9 @@ function getWorkCountListItem(workCount) {
     return workCountListItems;
 }
 
-function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditIndex }) {
+function AlgorithmComparison({
+    defaultArrayInfoList, algorithmList,
+    onAddToEditIndex, onAddAlgoClicked }) {
     // state variables
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
 
@@ -55,6 +57,12 @@ function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditI
             );
         }
         changeToEditArray(null, compareInfoList[0].arrayInfo);
+    }
+
+    function handleAddAlgoClicked() {
+        if (onAddAlgoClicked) {
+            onAddAlgoClicked();
+        }
     }
 
     const compareItems = compareInfoList.map((element, index) =>
@@ -87,7 +95,10 @@ function AlgorithmComparison({ defaultArrayInfoList, algorithmList, onAddToEditI
                 {compareItems}
             </ul>
 
-            <button className={styles["add-algo-button"]}>
+            <button
+                className={styles["add-algo-button"]}
+                onClick={handleAddAlgoClicked}
+            >
                 Add Algorithm
             </button>
 
