@@ -13,10 +13,9 @@
 
 .compare-container {
     list-style-type: none;
-    display: grid;
-    width: 80vw;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    justify-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 1em;
     padding: 0px;
     margin-bottom: 25px;

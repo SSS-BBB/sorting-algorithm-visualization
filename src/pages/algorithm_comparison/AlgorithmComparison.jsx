@@ -1,7 +1,9 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useRef } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import styles from "./AlgorithmComparison.module.css";
 import { ChangeToEditArrayContext } from "../../Contexts.jsx";
+import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID, initCheckStepProgress, checkSortStep } from "../../logics/SortingFunctions.js";
+import { delayTime } from "../../logics/Utils.js";
 
 function getCompareInfoList(arrayInfoList, algorithmList) {
     // create compare info array which contains array info, algorithm, visualize property, and work count
@@ -17,6 +19,8 @@ function getCompareInfoList(arrayInfoList, algorithmList) {
             arrayInfo: arrayInfoList[i],
             algorithm: algorithmList[i],
             workCount: {},
+            stepProgress: {},
+            stepFinished: false,
             visualizeProperty: {}
         };
         compareInfoList.push(compareInfo);
@@ -40,10 +44,51 @@ function AlgorithmComparison({
     onAddToEditIndex, onAddAlgoClicked }) {
     // state variables
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
+    const [isInstantSort, setIsInstantSort] = useState(true);
+    const [workingOn, setWorkingOn] = useState(null);
+
+    // ref variables
+    const selectedAlgoIndexes = useRef([compareInfoList.map((_, i) => i)]); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
 
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
 
+    // helper functions
+    function selectAllAlgo() {
+        selectedAlgoIndexes.current = compareInfoList.map((_, i) => i);
+    }
+
+    function resetPropertiesForAllSelected() {
+        const resetCompareList = [...compareInfoList];
+        for (const selectedIndex of selectedAlgoIndexes.current) {
+            if (selectedIndex < 0 || selectedIndex >= compareInfoList.length) {
+                console.error(`Selected Index out of bound. Unable to reset property at ${selectedIndex}`);
+                continue;
+            }
+
+            resetCompareList[selectedIndex].stepProgress = {};
+            resetCompareList[selectedIndex].stepFinished = false;
+            resetCompareList[selectedIndex].visualizeProperty = {};
+        }
+        setCompareInfoList(resetCompareList);
+    }
+
+    function isSelectedFinished() {
+        for (const selectedIndex of selectedAlgoIndexes.current) {
+            if (selectedIndex < 0 || selectedIndex >= compareInfoList.length) {
+                console.error(`Selected Index out of bound. Unable to check step finished at ${selectedIndex}`);
+                continue;
+            }
+
+            if (!compareInfoList[selectedIndex].stepFinished) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // handle functions
     function handleEditArrayClicked(toEditIndexes) {
         if (onAddToEditIndex) {
             onAddToEditIndex(toEditIndexes);
@@ -65,11 +110,93 @@ function AlgorithmComparison({
         }
     }
 
+    function handleStart() {
+        if (isInstantSort) {
+
+        }
+    }
+
+    async function handleCheckSort() {
+        if (!initCheckStepProgress || !checkSortStep) {
+            console.error("Missing functions. Unable to start check sorting.");
+            return;
+        }
+
+        if (workingOn) {
+            return;
+        }
+
+        selectAllAlgo();
+        setWorkingOn("check");
+        let allDone = false;
+
+        // initialize compare property
+        const initCompareInfoList = [...compareInfoList];
+        for (const selectedIndex of selectedAlgoIndexes.current) {
+            if (selectedIndex < 0 || selectedIndex >= initCompareInfoList.length) {
+                console.error(`Selected Index out of bound. Unable to init property at ${selectedIndex}`);
+                continue;
+            }
+            // variables
+            const arrayToCheck = compareInfoList[selectedIndex].arrayInfo.normalizedArray;
+            const stepProgress = initCheckStepProgress(arrayToCheck);
+
+            // update
+            initCompareInfoList[selectedIndex].stepProgress = stepProgress;
+            initCompareInfoList[selectedIndex].visualizeProperty = stepProgress.visualizeProperty;
+        }
+        setCompareInfoList(initCompareInfoList);
+
+        const loopCountLimit = 250;
+        let loopCount = 0;
+
+        const delay = 150;
+        const finsihedDelay = 400;
+
+        while (!allDone && loopCount <= loopCountLimit) {
+            await delayTime(delay);
+            const updatedCompareInfoList = [...compareInfoList];
+            for (const selectedIndex of selectedAlgoIndexes.current) {
+                if (selectedIndex < 0 || selectedIndex >= updatedCompareInfoList.length) {
+                    console.error(`Selected Index out of bound. Unable to check sort at ${selectedIndex}`);
+                    continue;
+                }
+
+                // if check is already finsihed, do not check again
+                if (compareInfoList[selectedIndex].stepFinished) {
+                    continue;
+                }
+
+                // check
+                const arrayToCheck = compareInfoList[selectedIndex].arrayInfo.normalizedArray;
+                const stepProgress = { ...compareInfoList[selectedIndex].stepProgress };
+                const checkDone = checkSortStep(arrayToCheck, stepProgress);
+
+                // update
+                updatedCompareInfoList[selectedIndex].stepProgress = stepProgress;
+                updatedCompareInfoList[selectedIndex].visualizeProperty = stepProgress.visualizeProperty;
+                updatedCompareInfoList[selectedIndex].stepFinished = checkDone;
+            }
+            setCompareInfoList(updatedCompareInfoList);
+            allDone = isSelectedFinished();
+            loopCount++;
+        }
+
+        if (loopCount > loopCountLimit) {
+            console.error("Infinite loop while checking sort.");
+        }
+
+        await delayTime(finsihedDelay);
+        resetPropertiesForAllSelected();
+        setWorkingOn(null);
+    }
+
     const compareItems = compareInfoList.map((element, index) =>
         <li key={element.key} className={styles["compare-item"]}>
             <ArrayBar
                 arrayInfo={element.arrayInfo}
                 algorithm={element.algorithm}
+                visualizeProperty={element.visualizeProperty}
                 onEditArrayClicked={() => handleEditArrayClicked([index])} />
             <div className={styles["compare-detail"]}>
                 <h3>{element.algorithm.name}</h3>
@@ -105,7 +232,10 @@ function AlgorithmComparison({
             <h3 className={styles["setting"]}>Setting</h3>
 
             <div className={styles["input-box"]}>
-                <input type="checkbox" />
+                <input
+                    type="checkbox"
+                    checked={isInstantSort}
+                    onChange={(e) => setIsInstantSort(e.target.checked)} />
                 <p>Instant sorting</p>
             </div>
 
@@ -124,11 +254,11 @@ function AlgorithmComparison({
             </div>
 
             <div className={styles["button-container"]}>
-                <button className={styles["start-button"]}>Start</button>
+                <button className={styles["start-button"]} onClick={handleStart}>Start</button>
                 <button className={styles["pause-button"]}>Pause</button>
                 <button className={styles["reset-button"]}>Reset</button>
                 <button className={styles["next-step-button"]}>Next Step</button>
-                <button className={styles["check-sort-button"]}>Check Sort</button>
+                <button className={styles["check-sort-button"]} onClick={handleCheckSort}>Check Sort</button>
             </div>
 
             <button className={styles["save-all-button"]}>Save All</button>
