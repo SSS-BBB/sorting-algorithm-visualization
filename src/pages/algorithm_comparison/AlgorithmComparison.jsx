@@ -102,6 +102,45 @@ function AlgorithmComparison({
         setCompareInfoList(updatedCompareInfoList);
     }
 
+    // instant sort
+    function startInstantSort() {
+        if (workingOn) {
+            return;
+        }
+
+        // start sorting
+        setWorkingOn("sort");
+
+        const sortedCompareInfoList = [...compareInfoList];
+        for (let i = 0; i < compareInfoList.length; i++) {
+            const algorithm = compareInfoList[i].algorithm;
+            const instantSortingFunction = getInstantSortingFunctionFromID(algorithm.id);
+            if (!instantSortingFunction) {
+                console.error(`Missing ${algorithm.name} instant sorting function. Unable to do instant sorting.`);
+                continue;
+            }
+
+            const sortingArrayInfo = {...compareInfoList[i].arrayInfo};
+            const { sortedArray, workCount } = instantSortingFunction(sortingArrayInfo.normalizedArray);
+            sortingArrayInfo.normalizedArray = sortedArray;
+            sortedCompareInfoList[i].arrayInfo = sortingArrayInfo;
+            sortedCompareInfoList[i].workCount = workCount;
+        }
+        setCompareInfoList(sortedCompareInfoList);
+
+        // finsihed sorting
+        sortingFinished();
+    }
+
+    async function sortingFinished() {
+        // delay before check sorting
+        await delayTime(300); 
+
+        // check sort after finsihed sorting
+        setWorkingOn(null);
+        handleCheckSort();
+    }
+
     // handle functions
     function handleEditArrayClicked(toEditIndexes) {
         if (onAddToEditIndex) {
@@ -125,8 +164,12 @@ function AlgorithmComparison({
     }
 
     function handleStart() {
-        if (isInstantSort) {
+        if (workingOn) {
+            return;
+        }
 
+        if (isInstantSort) {
+            startInstantSort();
         }
     }
 
