@@ -51,7 +51,7 @@ function AlgorithmComparison({
     const [sortingDelay, setSortingDelay] = useState(100);
 
     // ref variables
-    const selectedAlgoIndexes = useRef([compareInfoList.map((_, i) => i)]); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
+    const selectedAlgoIndexes = useRef(compareInfoList.map((_, i) => i)); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
 
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
@@ -72,6 +72,7 @@ function AlgorithmComparison({
             resetCompareList[selectedIndex].stepProgress = {};
             resetCompareList[selectedIndex].stepFinished = false;
             resetCompareList[selectedIndex].visualizeProperty = {};
+            resetCompareList[selectedIndex].stepSortingFunction = null;
         }
         setCompareInfoList(resetCompareList);
     }
@@ -103,6 +104,52 @@ function AlgorithmComparison({
             updatedCompareInfoList[i].arrayInfo.normalizedArray = currentArray;
         }
         setCompareInfoList(updatedCompareInfoList);
+    }
+
+    function initSort(sortedCompareInfoList, i) {
+        const algorithm = sortedCompareInfoList[i].algorithm;
+        const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
+        if (!stepSortingFunction || !initSortingStepProgress) {
+            console.error(`Missing functions for ${algorithm.name}. Unable to do init sorting for this algorithm.`);
+            return false;
+        }
+
+        sortedCompareInfoList[i].stepProgress = initSortingStepProgress();
+        sortedCompareInfoList[i].stepSortingFunction = stepSortingFunction;
+
+        // reset before start
+        sortedCompareInfoList[i].workCount = {};
+        sortedCompareInfoList[i].stepFinished = false;
+        sortedCompareInfoList[i].visualizeProperty = {};
+        return true;
+    }
+
+    function stepSort(sortedCompareInfoList, i) {
+        if (!sortedCompareInfoList) {
+            return;
+        }
+
+        if (i < 0 || i >= sortedCompareInfoList.length) {
+            return;
+        }
+
+        if (!sortedCompareInfoList[i].stepSortingFunction) {
+            return;
+        }
+
+        if (sortedCompareInfoList[i].stepFinished) {
+            sortedCompareInfoList[i].visualizeProperty = {};
+            return;
+        }
+
+        const stepSortingFunction = sortedCompareInfoList[i].stepSortingFunction;
+        const array = sortedCompareInfoList[i].arrayInfo.normalizedArray;
+        const sortingStepProgress = sortedCompareInfoList[i].stepProgress;
+        const { updatedArray, visualizeProperty } = stepSortingFunction(array, sortingStepProgress);
+        sortedCompareInfoList[i].workCount = { ...sortingStepProgress.workCount };
+        sortedCompareInfoList[i].arrayInfo = { ...sortedCompareInfoList[i].arrayInfo, normalizedArray: updatedArray };
+        sortedCompareInfoList[i].visualizeProperty = { ...visualizeProperty };
+        sortedCompareInfoList[i].stepFinished = sortingStepProgress.sortingFinished;
     }
 
     // instant sort
@@ -165,21 +212,10 @@ function AlgorithmComparison({
                 console.error(`Index out of bound. Unable to do delay sorting at ${i}`);
                 continue;
             }
-            const algorithm = sortedCompareInfoList[i].algorithm;
-            const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
-            if (!stepSortingFunction || !initSortingStepProgress) {
-                console.error(`Missing functions for ${algorithm.name}. Unable to do delay sorting for this algorithm.`);
-                continue;
-            }
-            
-            validIndexes.push(i);
-            sortedCompareInfoList[i].stepProgress = initSortingStepProgress();
-            sortedCompareInfoList[i].stepSortingFunction = stepSortingFunction;
 
-            // reset before start
-            sortedCompareInfoList[i].workCount = {};
-            sortedCompareInfoList[i].stepFinished = false;
-            sortedCompareInfoList[i].visualizeProperty = {};
+            if (initSort(sortedCompareInfoList, i)) {
+                validIndexes.push(i);
+            }
         }
 
         // start sorting
@@ -188,19 +224,7 @@ function AlgorithmComparison({
         let loopCount = 0;
         while (!allDone && loopCount <= loopCountLimit) {
             for (const i of validIndexes) {
-                if (sortedCompareInfoList[i].stepFinished) {
-                    sortedCompareInfoList[i].visualizeProperty = {};
-                    continue;
-                }
-
-                const stepSortingFunction = sortedCompareInfoList[i].stepSortingFunction;
-                const array = sortedCompareInfoList[i].arrayInfo.normalizedArray;
-                const sortingStepProgress = sortedCompareInfoList[i].stepProgress;
-                const { updatedArray, visualizeProperty } = stepSortingFunction(array, sortingStepProgress);
-                sortedCompareInfoList[i].workCount = {...sortingStepProgress.workCount};
-                sortedCompareInfoList[i].arrayInfo = {...sortedCompareInfoList[i].arrayInfo, normalizedArray: updatedArray};
-                sortedCompareInfoList[i].visualizeProperty = {...visualizeProperty};
-                sortedCompareInfoList[i].stepFinished = sortingStepProgress.sortingFinished;
+                stepSort(sortedCompareInfoList, i);
             }
 
             allDone = isSelectedFinished(validIndexes);
@@ -214,14 +238,7 @@ function AlgorithmComparison({
         }
 
         // finished
-        // reset after finsihed
-        for (const i of validIndexes) {
-            sortedCompareInfoList[i].stepProgress = {};
-            sortedCompareInfoList[i].stepSortingFunction = null;
-            sortedCompareInfoList[i].stepFinished = false;
-            sortedCompareInfoList[i].visualizeProperty = {};
-            // only work count is not reset because the web needs to show the user the work count.
-        }
+        resetPropertiesForAllSelected();
         sortingFinished();
     }
 
@@ -266,6 +283,44 @@ function AlgorithmComparison({
         }
         else {
             startDelaySorting();
+        }
+    }
+
+    function handleNextStep() {
+        if (workingOn) {
+            return;
+        }
+
+        if (!getStepSortingFunctionFromID) {
+            console.error("Missing a function. Unable to do next step of sorting.");
+            return;
+        }
+
+        if (!selectedAlgoIndexes.current) {
+            selectAllAlgo();
+        }
+
+        const sortedCompareInfoList = [...compareInfoList];
+        for (const i of selectedAlgoIndexes.current) {
+            if (i < 0 || i >= compareInfoList.length) {
+                console.error(`Index out of bound. Unable to do next step of sorting at ${i}`);
+                continue;
+            }
+            if (!sortedCompareInfoList[i].stepSortingFunction) {
+                initSort(sortedCompareInfoList, i);
+            }
+
+            // do step sorting
+            stepSort(sortedCompareInfoList, i);
+
+        }
+        setCompareInfoList(sortedCompareInfoList);
+
+        // check finished
+        const allDone = isSelectedFinished();
+        if (allDone) {
+            resetPropertiesForAllSelected();
+            sortingFinished();
         }
     }
 
@@ -409,47 +464,50 @@ function AlgorithmComparison({
                 Add Algorithm
             </button>
 
-            <h3 className={styles["setting"]}>Setting</h3>
+            <div className={styles["footer"]}>
+                <h3 className={styles["setting"]}>Setting</h3>
 
-            <div className={styles["input-box"]}>
-                <input
-                    type="checkbox"
-                    checked={isInstantSort}
-                    onChange={(e) => setIsInstantSort(e.target.checked)} />
-                <p>Instant sorting</p>
+                <div className={styles["input-box"]}>
+                    <input
+                        type="checkbox"
+                        checked={isInstantSort}
+                        onChange={(e) => setIsInstantSort(e.target.checked)} />
+                    <p>Instant sorting</p>
+                </div>
+
+                <div className={styles["input-box"]}>
+                    <h5>Order type</h5>
+                    <select
+                        name="order-type"
+                        value={isAscending}
+                        onChange={handleOrderTypeSelected} >
+                        <option value={true}>Ascending</option>
+                        <option value={false}>Descending</option>
+                    </select>
+                </div>
+
+                <div className={styles["input-box"]}>
+                    <h5>Delay</h5>
+                    <input
+                        type="number"
+                        min={0}
+                        value={sortingDelay}
+                        onChange={handleDelaySortingChanged}
+                    />
+                    <h5>ms</h5>
+                </div>
+
+                <div className={styles["button-container"]}>
+                    <button className={styles["start-button"]} onClick={handleStart}>Start</button>
+                    <button className={styles["pause-button"]}>Pause</button>
+                    <button className={styles["reset-button"]}>Reset</button>
+                    <button className={styles["next-step-button"]} onClick={handleNextStep}>Next Step</button>
+                    <button className={styles["check-sort-button"]} onClick={handleCheckSort}>Check Sort</button>
+                </div>
+
+                <button className={styles["save-all-button"]}>Save All</button>
             </div>
 
-            <div className={styles["input-box"]}>
-                <h5>Order type</h5>
-                <select
-                    name="order-type"
-                    value={isAscending}
-                    onChange={handleOrderTypeSelected} >
-                    <option value={true}>Ascending</option>
-                    <option value={false}>Descending</option>
-                </select>
-            </div>
-
-            <div className={styles["input-box"]}>
-                <h5>Delay</h5>
-                <input
-                    type="number"
-                    min={0}
-                    value={sortingDelay}
-                    onChange={handleDelaySortingChanged}
-                />
-                <h5>ms</h5>
-            </div>
-
-            <div className={styles["button-container"]}>
-                <button className={styles["start-button"]} onClick={handleStart}>Start</button>
-                <button className={styles["pause-button"]}>Pause</button>
-                <button className={styles["reset-button"]}>Reset</button>
-                <button className={styles["next-step-button"]}>Next Step</button>
-                <button className={styles["check-sort-button"]} onClick={handleCheckSort}>Check Sort</button>
-            </div>
-
-            <button className={styles["save-all-button"]}>Save All</button>
 
         </div>
     );
