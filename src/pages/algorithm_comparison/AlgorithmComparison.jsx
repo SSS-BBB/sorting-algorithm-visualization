@@ -5,6 +5,7 @@ import { ChangeToEditArrayContext } from "../../Contexts.jsx";
 import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID, initCheckStepProgress, checkSortStep } from "../../logics/SortingFunctions.js";
 import { delayTime } from "../../logics/Utils.js";
 
+const minSortingDelay = 1;
 function getCompareInfoList(arrayInfoList, algorithmList) {
     // create compare info array which contains array info, algorithm, visualize property, and work count
     const compareInfoList = [];
@@ -44,9 +45,10 @@ function AlgorithmComparison({
     onAddToEditIndex, onAddAlgoClicked }) {
     // state variables
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
-    const [isInstantSort, setIsInstantSort] = useState(true);
+    const [isInstantSort, setIsInstantSort] = useState(false);
     const [workingOn, setWorkingOn] = useState(null);
     const [isAscending, setIsAscending] = useState(true);
+    const [sortingDelay, setSortingDelay] = useState(100);
 
     // ref variables
     const selectedAlgoIndexes = useRef([compareInfoList.map((_, i) => i)]); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
@@ -74,8 +76,9 @@ function AlgorithmComparison({
         setCompareInfoList(resetCompareList);
     }
 
-    function isSelectedFinished() {
-        for (const selectedIndex of selectedAlgoIndexes.current) {
+    function isSelectedFinished(indexList = null) {
+        const indexes = indexList ? indexList : selectedAlgoIndexes.current;
+        for (const selectedIndex of indexes) {
             if (selectedIndex < 0 || selectedIndex >= compareInfoList.length) {
                 console.error(`Selected Index out of bound. Unable to check step finished at ${selectedIndex}`);
                 continue;
@@ -110,9 +113,14 @@ function AlgorithmComparison({
 
         // start sorting
         setWorkingOn("sort");
-
+        selectAllAlgo();
         const sortedCompareInfoList = [...compareInfoList];
-        for (let i = 0; i < compareInfoList.length; i++) {
+        for (const i of selectedAlgoIndexes.current) {
+            if (i < 0 || i >= compareInfoList.length) {
+                console.error(`Index out of bound. Unable to do instant sort at ${i}`);
+                continue;
+            }
+
             const algorithm = compareInfoList[i].algorithm;
             const instantSortingFunction = getInstantSortingFunctionFromID(algorithm.id);
             if (!instantSortingFunction) {
@@ -120,7 +128,7 @@ function AlgorithmComparison({
                 continue;
             }
 
-            const sortingArrayInfo = {...compareInfoList[i].arrayInfo};
+            const sortingArrayInfo = { ...compareInfoList[i].arrayInfo };
             const { sortedArray, workCount } = instantSortingFunction(sortingArrayInfo.normalizedArray);
             sortingArrayInfo.normalizedArray = sortedArray;
             sortedCompareInfoList[i].arrayInfo = sortingArrayInfo;
@@ -132,9 +140,94 @@ function AlgorithmComparison({
         sortingFinished();
     }
 
+    // delay sorting
+    async function startDelaySorting() {
+        // delay time between each steps to visualize the algorithms
+        if (sortingDelay < minSortingDelay) {
+            console.error(`Sorting Delay cannot be less than ${minSortingDelay}`);
+            return;
+        }
+
+        if (!getStepSortingFunctionFromID) {
+            console.error("Missing functions. Unable to start delay sorting.");
+            return;
+        }
+
+        // reset before start
+        setWorkingOn("sort");
+        const sortedCompareInfoList = [...compareInfoList];
+        const validIndexes = [];
+        selectAllAlgo();
+
+        // initialize variables
+        for (const i of selectedAlgoIndexes.current) {
+            if (i < 0 || i >= compareInfoList.length) {
+                console.error(`Index out of bound. Unable to do delay sorting at ${i}`);
+                continue;
+            }
+            const algorithm = sortedCompareInfoList[i].algorithm;
+            const { stepSortingFunction, initSortingStepProgress } = getStepSortingFunctionFromID(algorithm.id);
+            if (!stepSortingFunction || !initSortingStepProgress) {
+                console.error(`Missing functions for ${algorithm.name}. Unable to do delay sorting for this algorithm.`);
+                continue;
+            }
+            
+            validIndexes.push(i);
+            sortedCompareInfoList[i].stepProgress = initSortingStepProgress();
+            sortedCompareInfoList[i].stepSortingFunction = stepSortingFunction;
+
+            // reset before start
+            sortedCompareInfoList[i].workCount = {};
+            sortedCompareInfoList[i].stepFinished = false;
+            sortedCompareInfoList[i].visualizeProperty = {};
+        }
+
+        // start sorting
+        let allDone = false;
+        const loopCountLimit = 250;
+        let loopCount = 0;
+        while (!allDone && loopCount <= loopCountLimit) {
+            for (const i of validIndexes) {
+                if (sortedCompareInfoList[i].stepFinished) {
+                    sortedCompareInfoList[i].visualizeProperty = {};
+                    continue;
+                }
+
+                const stepSortingFunction = sortedCompareInfoList[i].stepSortingFunction;
+                const array = sortedCompareInfoList[i].arrayInfo.normalizedArray;
+                const sortingStepProgress = sortedCompareInfoList[i].stepProgress;
+                const { updatedArray, visualizeProperty } = stepSortingFunction(array, sortingStepProgress);
+                sortedCompareInfoList[i].workCount = {...sortingStepProgress.workCount};
+                sortedCompareInfoList[i].arrayInfo = {...sortedCompareInfoList[i].arrayInfo, normalizedArray: updatedArray};
+                sortedCompareInfoList[i].visualizeProperty = {...visualizeProperty};
+                sortedCompareInfoList[i].stepFinished = sortingStepProgress.sortingFinished;
+            }
+
+            allDone = isSelectedFinished(validIndexes);
+            loopCount++;
+            setCompareInfoList([...sortedCompareInfoList]);
+            await delayTime(sortingDelay);
+        }
+
+        if (loopCount > loopCountLimit) {
+            console.error("Loop count exceeds its limit. Something might went wrong, and the array might not be sorted.");
+        }
+
+        // finished
+        // reset after finsihed
+        for (const i of validIndexes) {
+            sortedCompareInfoList[i].stepProgress = {};
+            sortedCompareInfoList[i].stepSortingFunction = null;
+            sortedCompareInfoList[i].stepFinished = false;
+            sortedCompareInfoList[i].visualizeProperty = {};
+            // only work count is not reset because the web needs to show the user the work count.
+        }
+        sortingFinished();
+    }
+
     async function sortingFinished() {
         // delay before check sorting
-        await delayTime(300); 
+        await delayTime(300);
 
         // check sort after finsihed sorting
         setWorkingOn(null);
@@ -171,9 +264,17 @@ function AlgorithmComparison({
         if (isInstantSort) {
             startInstantSort();
         }
+        else {
+            startDelaySorting();
+        }
     }
 
     function handleOrderTypeSelected(event) {
+        if (workingOn) {
+            // TODO: (Optional) tell user that they can't change order type while visulaizing
+            return;
+        }
+
         const selectAscending = event.target.value === "true";
         setIsAscending(selectAscending);
         updateValueToCompare(selectAscending);
@@ -254,13 +355,29 @@ function AlgorithmComparison({
         setWorkingOn(null);
     }
 
+    function handleDelaySortingChanged(event) {
+        if (workingOn) {
+            // TODO: (Optional) tell user not to adjust the delay while visualizing
+            return;
+        }
+
+        const delayInput = Number(event.target.value);
+        if (delayInput < minSortingDelay) {
+            // TODO: (Optional) tell user that sorting delay time cannot be less than or equals to minimum sorting delay.
+            return;
+        }
+        setSortingDelay(delayInput);
+    }
+
     const compareItems = compareInfoList.map((element, index) =>
         <li key={element.key} className={styles["compare-item"]}>
             <ArrayBar
                 arrayInfo={element.arrayInfo}
                 algorithm={element.algorithm}
                 visualizeProperty={element.visualizeProperty}
-                onEditArrayClicked={() => handleEditArrayClicked([index])} />
+                onEditArrayClicked={() => handleEditArrayClicked([index])}
+                showHover={!workingOn}
+                animationDuration={sortingDelay * 0.8} />
             <div className={styles["compare-detail"]}>
                 <h3>{element.algorithm.name}</h3>
                 <p>n = {element.arrayInfo.normalizedArray.length}</p>
@@ -315,7 +432,12 @@ function AlgorithmComparison({
 
             <div className={styles["input-box"]}>
                 <h5>Delay</h5>
-                <input type="number" min={0} />
+                <input
+                    type="number"
+                    min={0}
+                    value={sortingDelay}
+                    onChange={handleDelaySortingChanged}
+                />
                 <h5>ms</h5>
             </div>
 
