@@ -49,9 +49,14 @@ function AlgorithmComparison({
     const [workingOn, setWorkingOn] = useState(null);
     const [isAscending, setIsAscending] = useState(true);
     const [sortingDelay, setSortingDelay] = useState(100);
+    const [isPause, setIsPause] = useState(false);
 
     // ref variables
     const selectedAlgoIndexes = useRef(compareInfoList.map((_, i) => i)); // algorithms that is selected to visualize/do something, by default it would be all algorithms 
+    const isPauseRef = useRef(isPause);
+    const continueRef = useRef(null); // resolve in Promise
+    const isResetRef = useRef(false);
+    const sortingOneStepRef = useRef(null); // resolve to allow reset
 
     // context variables
     const changeToEditArray = useContext(ChangeToEditArrayContext);
@@ -152,6 +157,19 @@ function AlgorithmComparison({
         sortedCompareInfoList[i].stepFinished = sortingStepProgress.sortingFinished;
     }
 
+    function waitUntilContinue() {
+        return new Promise(resolve => {
+            continueRef.current = resolve;
+        });
+    }
+
+    function waitSorting() {
+        // wait for sorting to be allowed to reset
+        return new Promise(resolve => {
+            sortingOneStepRef.current = resolve;
+        });
+    }
+
     // instant sort
     function startInstantSort() {
         if (workingOn) {
@@ -223,6 +241,16 @@ function AlgorithmComparison({
         const loopCountLimit = 250;
         let loopCount = 0;
         while (!allDone && loopCount <= loopCountLimit) {
+            if (isPauseRef.current) {
+                await waitUntilContinue();
+            }
+
+            if (isResetRef.current && sortingOneStepRef.current) {
+                sortingOneStepRef.current();
+                sortingOneStepRef.current = null;
+                return;
+            }
+
             for (const i of validIndexes) {
                 stepSort(sortedCompareInfoList, i);
             }
@@ -424,6 +452,48 @@ function AlgorithmComparison({
         setSortingDelay(delayInput);
     }
 
+    function handlePause() {
+        if (workingOn !== "sort") {
+            return;
+        }
+
+        isPauseRef.current = !isPauseRef.current;
+        setIsPause(isPauseRef.current);
+
+        if (!isPauseRef.current && continueRef.current) {
+            // continue clicked
+            continueRef.current();
+            continueRef.current = null;
+        }
+    }
+
+    async function handleReset() {
+        if (workingOn && workingOn !== "sort") {
+            return;
+        }
+
+        if (workingOn === "sort") {
+            // wait for sorting to be ready to reset
+            isResetRef.current = true;
+            if (isPauseRef.current && continueRef.current) {
+                // if sorting is paused, continue
+                isPauseRef.current = false;
+                continueRef.current();
+                continueRef.current = null;
+            }
+            await waitSorting();
+        }
+
+        // reset
+        setCompareInfoList(getCompareInfoList(defaultArrayInfoList, algorithmList));
+        setWorkingOn(null);
+        isPauseRef.current = false;
+        setIsPause(false);
+        isResetRef.current = false;
+        isResetRef.current = false;
+        setIsAscending(true);
+    }
+
     const compareItems = compareInfoList.map((element, index) =>
         <li key={element.key} className={styles["compare-item"]}>
             <ArrayBar
@@ -499,8 +569,8 @@ function AlgorithmComparison({
 
                 <div className={styles["button-container"]}>
                     <button className={styles["start-button"]} onClick={handleStart}>Start</button>
-                    <button className={styles["pause-button"]}>Pause</button>
-                    <button className={styles["reset-button"]}>Reset</button>
+                    <button className={styles["pause-button"]} onClick={handlePause}>{isPause ? "Continue" : "Pause"}</button>
+                    <button className={styles["reset-button"]} onClick={handleReset}>Reset</button>
                     <button className={styles["next-step-button"]} onClick={handleNextStep}>Next Step</button>
                     <button className={styles["check-sort-button"]} onClick={handleCheckSort}>Check Sort</button>
                 </div>
