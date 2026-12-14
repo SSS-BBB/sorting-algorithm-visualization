@@ -11,7 +11,7 @@ function SingleVisualization({
 
     // state variables
     const [sortingArrayInfo, setSortingArrayInfo] = useState(arrayInfo);
-    const [isInstantSorting, setIsInstantSorting] = useState(false);
+    const [isInstantSorting, setIsInstantSorting] = useState(true);
     const [workCounts, setWorkCounts] = useState({});
     const [sortingTime, setSortingTime] = useState(0);
     const [sortingDelay, setSortingDelay] = useState(100);

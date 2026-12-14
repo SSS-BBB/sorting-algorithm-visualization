@@ -178,16 +178,6 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     </div>
                 </div>
 
-
-                <div className="data-edit-algo-setting">
-                    <div className="data-edit-input-box">
-                        <h5>Algorithm</h5>
-                        <select name="algorithm-name">
-                            {algorithmOptions}
-                        </select>
-                    </div>
-                </div>
-
                 
                 <button className="data-edit-gen-random" onClick={handleRandomGeneration}>
                     Generate Randomly

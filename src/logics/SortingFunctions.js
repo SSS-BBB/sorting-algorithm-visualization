@@ -163,6 +163,42 @@ function instantInsertionSort(normalizedArray) {
     return { sortedArray, workCount, elapsedTime };
 }
 
+function instantSelectionSort(normalizedArray) {
+    // find the minimum element of unsorted sub list and add it to the last element of sorted sub list
+    const sortedArray = [...normalizedArray];
+
+    // work count
+    const workCount = {
+        Comparison: 0,
+        Swap: 0
+    }
+
+    // selection sort
+    const startTime = Date.now();
+    for (let i = 0; i < sortedArray.length - 1; i++) {
+        let minIndex = i;
+        for (let j = minIndex + 1; j < sortedArray.length; j++) {
+            // find minimum from unsorted sub list
+            workCount.Comparison++;
+            if (sortedArray[j].valueToCompare < sortedArray[minIndex].valueToCompare) {
+                minIndex = j;
+            }
+        }
+
+        // swap if minIndex is not the same
+        workCount.Comparison++;
+        if (minIndex !== i) {
+            workCount.Swap++;
+            swap(sortedArray, i, minIndex);
+        }
+    }
+    const endTime = Date.now();
+    const elapsedTime = endTime - startTime;
+
+    calculateTotalWork(workCount);
+    return { sortedArray, workCount, elapsedTime };
+}
+
 function getInstantSortingFunctionFromID(algorithmID) {
     let sortingFunction = null;
     switch (algorithmID) {
@@ -171,6 +207,9 @@ function getInstantSortingFunctionFromID(algorithmID) {
             break;
         case "insertion-sort":
             sortingFunction = instantInsertionSort;
+            break;
+        case "selection-sort":
+            sortingFunction = instantSelectionSort;
             break;
     }
 
@@ -302,6 +341,7 @@ function insertionSortStep(normalizedArray, stepProgress) {
         return { updatedArray, visualizeProperty };
     }
 
+    // color
     const compareBackgroundColor = "var(--secondary-color)";
     const compareColor = "var(--secondary-font-color)";
     const partialBackgroundColor = "greenyellow";
@@ -374,6 +414,114 @@ function insertionSortStep(normalizedArray, stepProgress) {
     return { updatedArray, visualizeProperty };
 }
 
+function initSelectionSortStepProgress() {
+    return {
+        startTime: Date.now(),
+        currentIndex: 1, // current index to compare to find min index
+        minIndex: 0,
+        lastPartialSortedIndex: -1,
+        currentStep: "update_min", // show_min, compare swap
+        sortingFinished: false,
+        workCount: {
+            Comparison: 0,
+            Swap: 0
+        }
+    };
+}
+
+function selectionSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
+
+    // check
+    if (!stepProgress) {
+        console.log("Unable to proceed selection sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.sortingFinished) {
+        return { updatedArray, visualizeProperty };
+    }
+
+    const currentIndex = stepProgress.currentIndex;
+    if (currentIndex < 0 || currentIndex > normalizedArray.length - 1) {
+        console.log("Current index is out of array's bound. Unable to proceed selection sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    const lastPartialSortedIndex = stepProgress.lastPartialSortedIndex
+    if (lastPartialSortedIndex < -1 || lastPartialSortedIndex >= normalizedArray.length - 1) {
+        console.log("Last partial sorted index is out of array's bound. Unable to proceed selection sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    // colors
+    const minBackgroundColor = "blue";
+    const sortedBackgroundColor = "greenyellow";
+    const compareBackgroundColor = "var(--secondary-color)";
+
+    const minColor = "white";
+    const sortedColor = "black";
+    const compareColor = "var(--secondary-font-color)";
+
+    // show partial sorted list
+    for (let i = 0; i <= lastPartialSortedIndex; i++) {
+        const elementKey = updatedArray[i].key;
+        visualizeProperty[elementKey].backgroundColor = sortedBackgroundColor;
+        visualizeProperty[elementKey].color = sortedColor;
+    }
+
+    // show minimum element
+    const minIndex = stepProgress.minIndex;
+    visualizeProperty[updatedArray[minIndex].key].backgroundColor = minBackgroundColor;
+    visualizeProperty[updatedArray[minIndex].key].color = minColor;
+
+    if (stepProgress.currentStep === "update_min") {
+        stepProgress.currentStep = "compare";
+    }
+
+    else if (stepProgress.currentStep === "compare") {
+        visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
+        
+        stepProgress.workCount.Comparison++;
+        if (updatedArray[currentIndex].valueToCompare < updatedArray[minIndex].valueToCompare) {
+            stepProgress.minIndex = currentIndex;
+            stepProgress.currentStep = "update_min";
+        }
+
+        stepProgress.currentIndex++;
+
+        if (stepProgress.currentIndex >= updatedArray.length) {
+            stepProgress.currentIndex = stepProgress.lastPartialSortedIndex + 1;
+            stepProgress.currentStep = "swap";
+        }
+    }
+
+    else if (stepProgress.currentStep === "swap") {
+        stepProgress.lastPartialSortedIndex++;
+        stepProgress.workCount.Comparison++;
+        if (stepProgress.minIndex !== stepProgress.lastPartialSortedIndex) {
+            stepProgress.workCount.Swap++;
+            swap(updatedArray, stepProgress.lastPartialSortedIndex, stepProgress.minIndex);
+        }
+
+        if (stepProgress.lastPartialSortedIndex === updatedArray.length - 2) {
+            // unsorted partial list has only 1 element left, so there's no need to do anymore sorting
+            stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
+        }
+        else {
+            stepProgress.minIndex = stepProgress.lastPartialSortedIndex + 1;
+            stepProgress.currentIndex = stepProgress.minIndex + 1;
+            stepProgress.currentStep = "update_min";
+        }
+    }
+
+    return { updatedArray, visualizeProperty };
+}
+
 function getStepSortingFunctionFromID(algorithmID) {
     let stepSortingFunction = null;
     let initSortingStepProgress = null;
@@ -385,6 +533,10 @@ function getStepSortingFunctionFromID(algorithmID) {
         case "insertion-sort":
             stepSortingFunction = insertionSortStep;
             initSortingStepProgress = initInsertionSortStepProgress;
+            break;
+        case "selection-sort":
+            stepSortingFunction = selectionSortStep;
+            initSortingStepProgress = initSelectionSortStepProgress;
             break;
     }
 
