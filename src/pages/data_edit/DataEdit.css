@@ -125,27 +125,14 @@
     flex-wrap: wrap;
 }
 
-.data-edit-gen-buttons button {
-    margin: 5px;
-    margin-left: 0px;
-}
-
 .data-edit-gen-random {
+    align-self: center;
     background-color: blue;
     color: white;
 }
 
-.data-edit-gen-best {
-    background-color: greenyellow;
-    margin-right: 15px;
-}
-
-.data-edit-gen-worst {
-    background-color: red;
-    color: white;
-}
-
 .data-edit-save {
-    margin-top: 25px;
+    align-self: center;
+    margin-top: 20px;
     background-color: var(--primary-color);
 }

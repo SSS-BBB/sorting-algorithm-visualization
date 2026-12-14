@@ -27,14 +27,6 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     { ...element }
             )
         });
-
-        // setArray(a =>
-        //     a.map((element, i) => 
-        //         i === index ? 
-        //             { ...element, value: newElementValue, normalizedValue: newElementValue / arrayInfo.maxValue } : 
-        //             { ...element, normalizedValue: element.value / arrayInfo.maxValue }
-        //     )
-        // );
     }
 
     function handleElementAdd() {
@@ -47,8 +39,6 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
             highestKey: newKey,
             normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: valueToAdd }]
         });
-
-        // setArray(a => [...a, { key: newKey, value: 10, normalizedValue: 10 / arrayInfo.maxValue }]);
     }
 
     function handleShowNumberStatusChanged(event) {
@@ -196,22 +186,13 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                             {algorithmOptions}
                         </select>
                     </div>
-                    <div className="data-edit-input-box">
-                        <h5>Order type</h5>
-                        <select name="order-type">
-                            <option value="ascending">Ascending</option>
-                            <option value="descending">Descending</option>
-                        </select>
-                    </div>
                 </div>
 
-                <div className="data-edit-gen-buttons">
-                    <button className="data-edit-gen-random" onClick={handleRandomGeneration}>
-                        Generate Randomly
-                    </button>
-                    <button className="data-edit-gen-best">Generate Best case</button>
-                    <button className="data-edit-gen-worst">Generate Worst case</button>
-                </div>
+                
+                <button className="data-edit-gen-random" onClick={handleRandomGeneration}>
+                    Generate Randomly
+                </button>
+                
 
                 <button className="data-edit-save" onClick={handleSave}>
                     Save
