@@ -42,7 +42,8 @@ function getWorkCountListItem(workCount) {
 
 function AlgorithmComparison({
     defaultArrayInfoList, algorithmList,
-    onAddToEditIndex, onAddAlgoClicked }) {
+    onAddToEditIndex, onAddAlgoClicked,
+    onSaveAll }) {
     // state variables
     const [compareInfoList, setCompareInfoList] = useState(getCompareInfoList(defaultArrayInfoList, algorithmList));
     const [isInstantSort, setIsInstantSort] = useState(false);
@@ -491,7 +492,21 @@ function AlgorithmComparison({
         setIsPause(false);
         isResetRef.current = false;
         isResetRef.current = false;
-        setIsAscending(true);
+    }
+
+    function handleSaveAll() {
+        if (!onSaveAll) {
+            console.error("On save all function is missing. Unable to save all array info.");
+            return;
+        }
+
+        if (workingOn) {
+            return;
+        }
+
+        // return array info from compare info
+        const arrayInfoList = compareInfoList.map(element => element.arrayInfo);
+        onSaveAll(arrayInfoList);
     }
 
     const compareItems = compareInfoList.map((element, index) =>
@@ -575,7 +590,7 @@ function AlgorithmComparison({
                     <button className={styles["check-sort-button"]} onClick={handleCheckSort}>Check Sort</button>
                 </div>
 
-                <button className={styles["save-all-button"]}>Save All</button>
+                <button className={styles["save-all-button"]} onClick={handleSaveAll}>Save All Array</button>
             </div>
 
 

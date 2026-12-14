@@ -122,6 +122,10 @@ function App() {
     setToEditIndexes([...toEditIndexes, ...indexes]);
   }
 
+  function handleSaveAll(toSaveArrayInfoList) {
+    setArrayInfoList(toSaveArrayInfoList);
+  }
+
   function handleAddAlgoClicked() {
     // change to algorithm selection page to select algorithm to add
     addHeaderAndPrevPage("Select Algorithm", Page.ALGORITHM_COMPARISON);
@@ -155,7 +159,8 @@ function App() {
             algorithmList={algorithmList}
             defaultArrayInfoList={arrayInfoList}
             onAddToEditIndex={handleAddToEditIndex}
-            onAddAlgoClicked={handleAddAlgoClicked} />
+            onAddAlgoClicked={handleAddAlgoClicked}
+            onSaveAll={handleSaveAll} />
         }
       </ChangeToEditArrayContext.Provider>
     </div>
