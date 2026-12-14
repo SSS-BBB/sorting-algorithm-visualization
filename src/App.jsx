@@ -26,9 +26,9 @@ function Header({ headerTitle, prevPages = [], onBackClick }) {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState(Page.ALGORITHM_COMPARISON);
-  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort", "Algorithm Comparison"]);
-  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION, Page.SINGLE_VISUALIZATION]);
+  const [currentPage, setCurrentPage] = useState(Page.SINGLE_VISUALIZATION);
+  const [headerTitles, setHeaderTitles] = useState(["Sorting Algorithm Visualization", "Bubble sort"]);
+  const [prevPages, setPrevPages] = useState([Page.ALGORITHM_SELECTION]);
 
   // Single Visualization state variables
   const [selectedSingleAlgo, setSelectedSingleAlgo] = useState(algorithms[0]);
@@ -38,8 +38,8 @@ function App() {
   const [toEditArrayInfo, setToEditArrayInfo] = useState(arrayInfo);
 
   // Alogirthm Comparison state variables
-  const [algorithmList, setAlgorithmList] = useState([algorithms[0], algorithms[1], algorithms[0]]);
-  const [arrayInfoList, setArrayInfoList] = useState([defaultCompareArrayInfo, defaultCompareArrayInfo, defaultCompareArrayInfo]);
+  const [algorithmList, setAlgorithmList] = useState([]);
+  const [arrayInfoList, setArrayInfoList] = useState([]);
   const [toEditIndexes, setToEditIndexes] = useState([]);
 
   function onDataEditSave(editedArrayInfo) {
@@ -69,8 +69,16 @@ function App() {
   function addNewAlgorithmList(algorithm) {
     // add new algorithm for comparison page
     setAlgorithmList([...algorithmList, algorithm]);
+    
     // also add new array info for the new algorithm
-    setArrayInfoList([...arrayInfoList, defaultCompareArrayInfo]);
+    if (arrayInfoList.length === 0) {
+      // add default array if array info list is empty
+      setArrayInfoList([...arrayInfoList, defaultCompareArrayInfo]);
+    }
+    else {
+      // add new array the same as the last array in array info list
+      setArrayInfoList([...arrayInfoList, arrayInfoList[arrayInfoList.length - 1]]);
+    }
   }
 
   function handleBackClick() {
@@ -117,6 +125,19 @@ function App() {
     setSingleArrayInfo({ ...savedArray });
   }
 
+  function handleCompareMode(algorithm, arrayInfo) {
+    // made array info not show index and number
+    const compareArrayInfo = {...arrayInfo, showIndex: false, showNumber: false};
+
+    // add new algorithm and array to comparison page
+    setAlgorithmList([...algorithmList, algorithm]);
+    setArrayInfoList([...arrayInfoList, compareArrayInfo]);
+
+    // change to comparison page
+    addHeaderAndPrevPage("Algorithm Comparison", currentPage);
+    setCurrentPage(Page.ALGORITHM_COMPARISON);
+  }
+
   // Algorithm comparison function
   function handleAddToEditIndex(indexes) {
     setToEditIndexes([...toEditIndexes, ...indexes]);
@@ -146,6 +167,7 @@ function App() {
             arrayInfo={singleArrayInfo}
             algorithm={selectedSingleAlgo}
             onArraySaved={handleSortingArraySaved}
+            onComparisonMode={handleCompareMode}
           />
         }
         {currentPage === Page.DATA_EDIT &&

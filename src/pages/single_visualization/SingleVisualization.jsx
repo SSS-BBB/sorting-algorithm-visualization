@@ -4,7 +4,9 @@ import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID, initChec
 import { delayTime } from "../../logics/Utils.js";
 import "./SingleVisualization.css";
 
-function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
+function SingleVisualization({
+    arrayInfo, algorithm,
+    onArraySaved, onComparisonMode }) {
     const minSortingDelay = 1;
 
     // state variables
@@ -265,6 +267,10 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
             return;
         }
 
+        if (workingOn) {
+            return;
+        }
+
         onArraySaved(sortingArrayInfo)
     }
 
@@ -273,6 +279,19 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
         setIsAscending(selectAscending);
 
         updateValueToCompare(selectAscending);
+    }
+
+    function handleCompareMode() {
+        if (!onComparisonMode) {
+            console.error("Missing a function. Unable to go to compare mode.");
+            return;
+        }
+
+        if (workingOn) {
+            return;
+        }
+
+        onComparisonMode(algorithm, sortingArrayInfo);
     }
 
     return (
@@ -349,7 +368,7 @@ function SingleVisualization({ arrayInfo, algorithm, onArraySaved }) {
                 <p>{sortingTime} ms</p>
 
                 <div className="single-bottom-button">
-                    <button className="compare-mode-button">Compare mode</button>
+                    <button className="compare-mode-button" onClick={handleCompareMode}>Compare mode</button>
                     <button
                         className="save-array-button"
                         onClick={handleSave}
