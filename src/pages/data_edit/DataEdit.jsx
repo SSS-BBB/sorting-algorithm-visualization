@@ -1,6 +1,5 @@
 import { useState } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
-import algorithms from "../../data/algorithms.json";
 import { getRandomizedArrayInfo, roundToDecimal } from "../../logics/Utils.js";
 import "./DataEdit.css";
 
@@ -92,11 +91,11 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
         }
     }
 
-    const algorithmOptions = algorithms.map(algorithm =>
-        <option key={algorithm.id} value={algorithm.id}>
-            {algorithm.name}
-        </option>
-    );
+    // const algorithmOptions = algorithms.map(algorithm =>
+    //     <option key={algorithm.id} value={algorithm.id}>
+    //         {algorithm.name}
+    //     </option>
+    // );
 
     const arrayItems = arrayInfo.normalizedArray.map((element, index) =>
         <li key={element.key}>

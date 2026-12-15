@@ -97,9 +97,8 @@ function App() {
     if (prevPages[prevPages.length - 1] === Page.ALGORITHM_COMPARISON) {
       // add new algorithm
       addNewAlgorithmList(algorithm);
-      // change to comparison page
-      addHeaderAndPrevPage("Algorithm Comparison", Page.ALGORITHM_SELECTION);
-      setCurrentPage(Page.ALGORITHM_COMPARISON);
+      // change back to comparison page
+      handleBackClick();
     }
     else {
       setCurrentPage(Page.SINGLE_VISUALIZATION);

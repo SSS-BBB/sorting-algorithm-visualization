@@ -186,7 +186,6 @@ function instantSelectionSort(normalizedArray) {
         }
 
         // swap if minIndex is not the same
-        workCount.Comparison++;
         if (minIndex !== i) {
             workCount.Swap++;
             swap(sortedArray, i, minIndex);
@@ -305,7 +304,7 @@ function initInsertionSortStepProgress() {
         startTime: Date.now(),
         currentIndex: initIndex,
         lastPartialSortedIndex: 0,
-        currentStep: "show_partial", // compare, swap
+        currentStep: "compare", // compare, swap
         hasSwapped: false,
         sortingFinished: false,
         workCount: {
@@ -355,23 +354,7 @@ function insertionSortStep(normalizedArray, stepProgress) {
         visualizeProperty[elementKey].color = partialColor;
     }
 
-    if (stepProgress.currentStep === "show_partial") {
-        // new element has been added to partial sorted array
-        stepProgress.currentIndex = lastPartialSortedIndex + 1;
-
-        // check sorting finished
-        if (stepProgress.currentIndex === updatedArray.length) {
-            stepProgress.sortingFinished = true;
-            const totalWork = getTotalWorkCount(stepProgress.workCount);
-            updateWorkCount(stepProgress, "Total", totalWork);
-        }
-        else {
-            stepProgress.currentStep = "compare";
-        }
-
-    }
-
-    else if (stepProgress.currentStep === "compare") {
+    if (stepProgress.currentStep === "compare") {
         // update visualize property
         if (currentIndex > 0) {
             visualizeProperty[updatedArray[currentIndex - 1].key].backgroundColor = compareBackgroundColor;
@@ -388,7 +371,19 @@ function insertionSortStep(normalizedArray, stepProgress) {
         if (currentIndex === 0 || updatedArray[currentIndex - 1].valueToCompare <= updatedArray[currentIndex].valueToCompare) {
             // no need to swap, increase last partial sorted index and compare the next element that's not in partial sorted array
             stepProgress.lastPartialSortedIndex++;
-            stepProgress.currentStep = "show_partial";
+
+            // new element has been added to partial sorted array
+            stepProgress.currentIndex = stepProgress.lastPartialSortedIndex + 1;
+
+            // check sorting finished
+            if (stepProgress.currentIndex === updatedArray.length) {
+                stepProgress.sortingFinished = true;
+                const totalWork = getTotalWorkCount(stepProgress.workCount);
+                updateWorkCount(stepProgress, "Total", totalWork);
+            }
+            else {
+                stepProgress.currentStep = "compare";
+            }
         }
 
         // compare current element to its previous element (current index - 1)
@@ -420,7 +415,7 @@ function initSelectionSortStepProgress() {
         currentIndex: 1, // current index to compare to find min index
         minIndex: 0,
         lastPartialSortedIndex: -1,
-        currentStep: "update_min", // show_min, compare swap
+        currentStep: "compare", // compare, swap
         sortingFinished: false,
         workCount: {
             Comparison: 0,
@@ -476,18 +471,13 @@ function selectionSortStep(normalizedArray, stepProgress) {
     visualizeProperty[updatedArray[minIndex].key].backgroundColor = minBackgroundColor;
     visualizeProperty[updatedArray[minIndex].key].color = minColor;
 
-    if (stepProgress.currentStep === "update_min") {
-        stepProgress.currentStep = "compare";
-    }
-
-    else if (stepProgress.currentStep === "compare") {
+    if (stepProgress.currentStep === "compare") {
         visualizeProperty[updatedArray[currentIndex].key].backgroundColor = compareBackgroundColor;
         visualizeProperty[updatedArray[currentIndex].key].color = compareColor;
-        
+
         stepProgress.workCount.Comparison++;
         if (updatedArray[currentIndex].valueToCompare < updatedArray[minIndex].valueToCompare) {
             stepProgress.minIndex = currentIndex;
-            stepProgress.currentStep = "update_min";
         }
 
         stepProgress.currentIndex++;
@@ -500,7 +490,6 @@ function selectionSortStep(normalizedArray, stepProgress) {
 
     else if (stepProgress.currentStep === "swap") {
         stepProgress.lastPartialSortedIndex++;
-        stepProgress.workCount.Comparison++;
         if (stepProgress.minIndex !== stepProgress.lastPartialSortedIndex) {
             stepProgress.workCount.Swap++;
             swap(updatedArray, stepProgress.lastPartialSortedIndex, stepProgress.minIndex);
@@ -515,7 +504,7 @@ function selectionSortStep(normalizedArray, stepProgress) {
         else {
             stepProgress.minIndex = stepProgress.lastPartialSortedIndex + 1;
             stepProgress.currentIndex = stepProgress.minIndex + 1;
-            stepProgress.currentStep = "update_min";
+            stepProgress.currentStep = "compare";
         }
     }
 
