@@ -228,7 +228,7 @@ function mergeSortRecursive(array, workCount) {
     // copy orginal array to left and right array
     let leftArray = [];
     let rightArray = [];
-    const middleIndex = size / 2;
+    const middleIndex = Math.floor(size / 2);
     for (let i = 0; i < size; i++) {
         if (i < middleIndex) {
             leftArray.push(array[i]);
@@ -303,7 +303,6 @@ export { getInstantSortingFunctionFromID }
 
 // Step Sorts
 // Doing 1 step of sorting to visualize the algorithm
-
 function initBubbleSortStepProgress() {
     const initIndex = 1;
     return {
@@ -595,6 +594,261 @@ function selectionSortStep(normalizedArray, stepProgress) {
     return { updatedArray, visualizeProperty };
 }
 
+function initMergeSortStepProgress() {
+    return {
+        startTime: Date.now(),
+        currentIndex: 0,
+        sortingFinished: false,
+        currentNode: null, // point to node array
+        mergeLeftRight: false,
+        leftIndex: 0,
+        rightIndex: 0,
+        addToCurrent: null,
+        workCount: {
+            Comparison: 0,
+            Write: 0
+        }
+    };
+}
+
+function mergeSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
+
+    // check
+    if (!stepProgress) {
+        console.log("Unable to proceed merge sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.sortingFinished) {
+        return { updatedArray, visualizeProperty };
+    }
+
+    let currentIndex = stepProgress.currentIndex;
+    if (currentIndex < 0 || currentIndex > normalizedArray.length - 1) {
+        console.log("Current index is out of array's bound. Unable to proceed merge sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    // init node array if its array does not exist
+    if (!stepProgress.currentNode) {
+        if (updatedArray.length <= 1) {
+            // bro why would you sort this array
+            // there is only 1 element, so it's already sorted.
+            stepProgress.sortingFinished = true;
+            return { updatedArray, visualizeProperty };
+        }
+
+        // node array has array which is its array, left and right node array which are its children node which are also nodeArray
+        stepProgress.currentNode = {
+            array: updatedArray,
+            startIndex: 0, endIndex: updatedArray.length - 1,
+            left: null, right: null,
+            isSorted: false,
+            parentNode: null
+        }
+    }
+
+    if (stepProgress.currentNode.isSorted) {
+        // root node
+        if (!stepProgress.currentNode.parentNode) {
+            // sorting finished
+            stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
+            return { updatedArray, visualizeProperty };
+        }
+
+        // if current node is sorted, jump back to its parent
+        stepProgress.currentNode = stepProgress.currentNode.parentNode;
+        stepProgress.currentIndex = 0;
+        currentIndex = stepProgress.currentIndex;
+
+        if (!stepProgress.currentNode.right.isSorted) {
+            // right node has not been sorted, sort this node before merge them together
+            stepProgress.currentNode = stepProgress.currentNode.right;
+        }
+
+        else if (!stepProgress.currentNode.left.isSorted) {
+            // left node has not been sorted, sort this node before merge them together
+            stepProgress.currentNode = stepProgress.currentNode.left;
+        }
+
+        else {
+            // both nodes are sorted, merge these two to current node
+            stepProgress.currentNode.array = [];
+            stepProgress.mergeLeftRight = true;
+            stepProgress.leftIndex = 0;
+            stepProgress.rightIndex = 0;
+        }
+    }
+
+    // init left and right node array from current node if not exist
+    if (!stepProgress.currentNode.left) {
+        stepProgress.currentNode.left = {
+            array: [],
+            left: null, right: null,
+            isSorted: false,
+            parentNode: stepProgress.currentNode
+        };
+    }
+    if (!stepProgress.currentNode.right) {
+        stepProgress.currentNode.right = {
+            array: [],
+            left: null, right: null,
+            isSorted: false,
+            parentNode: stepProgress.currentNode
+        };
+    }
+
+    // colors
+    const leftBackgroundColor = "blue";
+    const rightBackgroundColor = "orange";
+    const leftColor = "white";
+    const rightColor = "black";
+
+    const compareBackgroundColor = "var(--secondary-color)";
+    const compareColor = "var(--secondary-font-color)";
+    const addBackgroundColor = "greenyellow";
+    const addColor = "black";
+
+    // debug colors
+    // const currentLeftBackgroundColor = "red";
+    // const currentLeftColor = "white";
+    // const currentRightBackgroundColor = "yellow";
+    // const currentRightColor = "black";
+
+    const currentArray = stepProgress.currentNode.array;
+    const leftArray = stepProgress.currentNode.left.array;
+    const rightArray = stepProgress.currentNode.right.array;
+    const currentLength = currentArray.length;
+    const currentMiddle = Math.floor(currentLength / 2);
+
+    if (!stepProgress.mergeLeftRight) {
+        // add new element to left or right
+        if (currentIndex < currentMiddle) {
+            leftArray.push(currentArray[currentIndex]);
+        }
+        else {
+            rightArray.push(currentArray[currentIndex]);
+        }
+        stepProgress.workCount.Write++;
+        stepProgress.currentIndex++;
+
+        if (stepProgress.currentIndex === currentLength) {
+            // add start and end index to left and right node
+            stepProgress.currentNode.left.startIndex = stepProgress.currentNode.startIndex;
+            stepProgress.currentNode.left.endIndex = stepProgress.currentNode.startIndex + currentMiddle - 1;
+            stepProgress.currentNode.right.startIndex = stepProgress.currentNode.startIndex + currentMiddle;
+            stepProgress.currentNode.right.endIndex = stepProgress.currentNode.endIndex;
+
+            // if length is 1 then it's sorted
+            if (leftArray.length === 1) {
+                stepProgress.currentNode.left.isSorted = true;
+            }
+            if (rightArray.length === 1) {
+                stepProgress.currentNode.right.isSorted = true;
+            }
+
+            // change current node to the left
+            stepProgress.currentNode = stepProgress.currentNode.left;
+            stepProgress.currentIndex = 0;
+        }
+    }
+
+    // visualize left and right arrays
+    for (let i = 0; i < leftArray.length; i++) {
+        visualizeProperty[leftArray[i].key].backgroundColor = leftBackgroundColor;
+        visualizeProperty[leftArray[i].key].color = leftColor;
+    }
+    for (let i = 0; i < rightArray.length; i++) {
+        visualizeProperty[rightArray[i].key].backgroundColor = rightBackgroundColor;
+        visualizeProperty[rightArray[i].key].color = rightColor;
+    }
+
+    if (stepProgress.mergeLeftRight) {
+        // merge two sorted array from left and right to current node
+        if (stepProgress.addToCurrent) {
+            visualizeProperty[stepProgress.addToCurrent.key].backgroundColor = addBackgroundColor;
+            visualizeProperty[stepProgress.addToCurrent.key].color = addColor;
+            currentArray.push(stepProgress.addToCurrent);
+            stepProgress.addToCurrent = null;
+            stepProgress.workCount.Write++;
+        }
+
+        else {
+            if (stepProgress.leftIndex >= leftArray.length) {
+                // left is empty, but right might not be
+                if (stepProgress.rightIndex < rightArray.length) {
+                    visualizeProperty[rightArray[stepProgress.rightIndex].key].backgroundColor = addBackgroundColor;
+                    visualizeProperty[rightArray[stepProgress.rightIndex].key].color = addColor;
+                    currentArray.push(rightArray[stepProgress.rightIndex]);
+                    stepProgress.rightIndex++;
+                    stepProgress.workCount.Write++;
+                }
+                else {
+                    updateNodeToArray(stepProgress.currentNode, updatedArray);
+                    stepProgress.currentNode.isSorted = true;
+                    stepProgress.mergeLeftRight = false;
+                }
+
+            }
+
+            else if (stepProgress.rightIndex >= rightArray.length) {
+                // right is empty, but left might not be
+                if (stepProgress.leftIndex < leftArray.length) {
+                    visualizeProperty[leftArray[stepProgress.leftIndex].key].backgroundColor = addBackgroundColor;
+                    visualizeProperty[leftArray[stepProgress.leftIndex].key].color = addColor;
+                    currentArray.push(leftArray[stepProgress.leftIndex]);
+                    stepProgress.leftIndex++;
+                    stepProgress.workCount.Write++;
+                }
+                else {
+                    updateNodeToArray(stepProgress.currentNode, updatedArray);
+                    stepProgress.currentNode.isSorted = true;
+                    stepProgress.mergeLeftRight = false;
+                }
+            }
+
+            else {
+                // both left and right is not empty. add new element to current node
+                visualizeProperty[leftArray[stepProgress.leftIndex].key].backgroundColor = compareBackgroundColor;
+                visualizeProperty[leftArray[stepProgress.leftIndex].key].color = compareColor;
+                visualizeProperty[rightArray[stepProgress.rightIndex].key].backgroundColor = compareBackgroundColor;
+                visualizeProperty[rightArray[stepProgress.rightIndex].key].color = compareColor;
+                if (leftArray[stepProgress.leftIndex].valueToCompare <= rightArray[stepProgress.rightIndex].valueToCompare) {
+                    stepProgress.addToCurrent = leftArray[stepProgress.leftIndex];
+                    stepProgress.leftIndex++;
+                }
+                else {
+                    stepProgress.addToCurrent = rightArray[stepProgress.rightIndex];
+                    stepProgress.rightIndex++;
+                }
+                stepProgress.workCount.Comparison++;
+            }
+        }
+    }
+
+    // debug current node
+    // const currentStartIndex = stepProgress.currentNode.startIndex;
+    // const currentEndIndex = stepProgress.currentNode.endIndex;
+    // visualizeProperty[updatedArray[currentStartIndex].key].backgroundColor = currentLeftBackgroundColor;
+    // visualizeProperty[updatedArray[currentStartIndex].key].color = currentLeftColor;
+    // visualizeProperty[updatedArray[currentEndIndex].key].backgroundColor = currentRightBackgroundColor;
+    // visualizeProperty[updatedArray[currentEndIndex].key].color = currentRightColor;
+
+    return { updatedArray, visualizeProperty };
+}
+
+function updateNodeToArray(node, arrayToUpdate) {
+    let j = 0;
+    for (let i = node.startIndex; i <= node.endIndex; i++) {
+        arrayToUpdate[i] = node.array[j];
+        j++;
+    }
+}
+
 function getStepSortingFunctionFromID(algorithmID) {
     let stepSortingFunction = null;
     let initSortingStepProgress = null;
@@ -610,6 +864,10 @@ function getStepSortingFunctionFromID(algorithmID) {
         case "selection-sort":
             stepSortingFunction = selectionSortStep;
             initSortingStepProgress = initSelectionSortStepProgress;
+            break;
+        case "merge-sort":
+            stepSortingFunction = mergeSortStep;
+            initSortingStepProgress = initMergeSortStepProgress;
             break;
     }
 

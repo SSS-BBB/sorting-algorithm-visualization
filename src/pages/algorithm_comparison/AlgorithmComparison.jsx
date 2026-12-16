@@ -239,7 +239,7 @@ function AlgorithmComparison({
 
         // start sorting
         let allDone = false;
-        const loopCountLimit = 250;
+        const loopCountLimit = 10_000;
         let loopCount = 0;
         while (!allDone && loopCount <= loopCountLimit) {
             if (isPauseRef.current) {
@@ -395,7 +395,7 @@ function AlgorithmComparison({
         }
         setCompareInfoList(initCompareInfoList);
 
-        const loopCountLimit = 250;
+        const loopCountLimit = 10_000;
         let loopCount = 0;
 
         const delay = 150;

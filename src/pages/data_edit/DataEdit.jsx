@@ -22,7 +22,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
             ...arrayInfo,
             normalizedArray: arrayInfo.normalizedArray.map((element, i) =>
                 i === index ?
-                    { ...element, value: newElementValue } :
+                    { ...element, value: newElementValue, valueToCompare: newElementValue } :
                     { ...element }
             )
         });
@@ -36,7 +36,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
         setArrayInfo({
             ...arrayInfo,
             highestKey: newKey,
-            normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: valueToAdd }]
+            normalizedArray: [...arrayInfo.normalizedArray, { key: newKey, value: valueToAdd, valueToCompare: valueToAdd }]
         });
     }
 
@@ -80,7 +80,7 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
 
         setArrayInfo(getRandomizedArrayInfo(
             arrayInfo.showNumber, arrayInfo.showIndex,
-            toGenerateSize, toGenerateMin, toGenerateMax, 
+            toGenerateSize, toGenerateMin, toGenerateMax,
             toGenerateDecimalDigit)
         );
     }
@@ -100,7 +100,13 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
     const arrayItems = arrayInfo.normalizedArray.map((element, index) =>
         <li key={element.key}>
             <span className="data-edit-index">{index}</span>
-            <input name={`element-input-${element.key}`} type="number" min={1} className="data-edit-element" value={element.value} onChange={(e) => handleElementChange(e, index)} />
+            <input
+                name={`element-input-${element.key}`}
+                type="number" min={1}
+                className="data-edit-element"
+                value={element.value}
+                onChange={(e) => handleElementChange(e, index)}
+            />
             <button className="data-edit-remove-button" onClick={() => handleElementRemove(index)} />
         </li>
     );
@@ -177,11 +183,11 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
                     </div>
                 </div>
 
-                
+
                 <button className="data-edit-gen-random" onClick={handleRandomGeneration}>
                     Generate Randomly
                 </button>
-                
+
 
                 <button className="data-edit-save" onClick={handleSave}>
                     Save
