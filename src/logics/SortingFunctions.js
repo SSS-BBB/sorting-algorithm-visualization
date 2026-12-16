@@ -198,6 +198,87 @@ function instantSelectionSort(normalizedArray) {
     return { sortedArray, workCount, elapsedTime };
 }
 
+function instantMergeSort(normalizedArray) {
+    // merge sorted sublist
+    const toSortArray = [...normalizedArray];
+
+    // work count
+    const workCount = {
+        Comparison: 0,
+        Write: 0
+    }
+
+    const startTime = Date.now();
+    const sortedArray = mergeSortRecursive(toSortArray, workCount);
+    const endTime = Date.now();
+
+    const elapsedTime = endTime - startTime;
+    calculateTotalWork(workCount);
+    return { sortedArray, workCount, elapsedTime };
+}
+
+// merge sort recursion for instant merge sort
+function mergeSortRecursive(array, workCount) {
+    // Base case is when the array's length is 1
+    const size = array.length;
+    if (size <= 1) {
+        return array;
+    }
+
+    // copy orginal array to left and right array
+    let leftArray = [];
+    let rightArray = [];
+    const middleIndex = size / 2;
+    for (let i = 0; i < size; i++) {
+        if (i < middleIndex) {
+            leftArray.push(array[i]);
+        }
+        else {
+            rightArray.push(array[i]);
+        }
+        workCount.Write++;
+    }
+
+    leftArray = mergeSortRecursive(leftArray, workCount);
+    rightArray = mergeSortRecursive(rightArray, workCount);
+    return mergeTwoArray(leftArray, rightArray, workCount);
+}
+
+function mergeTwoArray(leftArray, rightArray, workCount) {
+    // merge and sort from two sorted array
+    const sortedArray = [];
+    let leftIndex = 0;
+    let rightIndex = 0;
+    while (leftIndex < leftArray.length && rightIndex < rightArray.length) {
+        if (leftArray[leftIndex].valueToCompare <= rightArray[rightIndex].valueToCompare) {
+            sortedArray.push(leftArray[leftIndex]);
+            leftIndex++;
+        }
+        else {
+            sortedArray.push(rightArray[rightIndex]);
+            rightIndex++;
+        }
+        workCount.Comparison++;
+        workCount.Write++;
+    }
+
+    // either left or right array is empty
+    // add the rest of the elements from either left or right array to sorted array
+    while (leftIndex < leftArray.length) {
+        sortedArray.push(leftArray[leftIndex]);
+        leftIndex++;
+        workCount.Write++;
+    }
+
+    while (rightIndex < rightArray.length) {
+        sortedArray.push(rightArray[rightIndex]);
+        rightIndex++;
+        workCount.Write++;
+    }
+
+    return sortedArray;
+}
+
 function getInstantSortingFunctionFromID(algorithmID) {
     let sortingFunction = null;
     switch (algorithmID) {
@@ -209,6 +290,9 @@ function getInstantSortingFunctionFromID(algorithmID) {
             break;
         case "selection-sort":
             sortingFunction = instantSelectionSort;
+            break;
+        case "merge-sort":
+            sortingFunction = instantMergeSort;
             break;
     }
 
