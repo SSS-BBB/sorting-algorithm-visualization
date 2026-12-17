@@ -331,6 +331,7 @@ function partition(array, lowerBound, higherBound, workCount) {
 
     // make the pivot be at the pivot index
     swap(array, pivotIndex, higherBound);
+    workCount.Swap++;
     return pivotIndex;
 }
 
@@ -911,10 +912,15 @@ function initQuickSortStepProgress() {
     return {
         startTime: Date.now(),
         currentIndex: 0,
+        currentNode: null,
+        isInitialized: false,
+        doSwap: false,
         sortingFinished: false,
+        pivot: 0,
+        pivotIndex: 0,
         workCount: {
             Comparison: 0,
-            Write: 0
+            Swap: 0
         }
     };
 }
@@ -938,9 +944,126 @@ function quickSortStep(normalizedArray, stepProgress) {
         return { updatedArray, visualizeProperty };
     }
 
-    
+    // first step
+    if (!stepProgress.isInitialized) {
+        // initialize current node for quick sort
+        stepProgress.currentNode = createQuickSortNode(0, updatedArray.length - 1, null);
+        initializeQuickSortPartition(updatedArray, stepProgress.currentNode, stepProgress);
+        stepProgress.isInitialized = true;
+    }
+
+    // try to change to node that is not partitioned
+    while (stepProgress.currentNode && stepProgress.currentNode.isPartitioned) {
+        // it doesn't count as 1 step because there are no comparison or swap
+        const leftNode = stepProgress.currentNode.leftNode;
+        const rightNode = stepProgress.currentNode.rightNode;
+        const parentNode = stepProgress.currentNode.parentNode;
+        if (leftNode && !leftNode.isPartitioned) {
+            stepProgress.currentNode = stepProgress.currentNode.leftNode;
+            initializeQuickSortPartition(updatedArray, stepProgress.currentNode, stepProgress);
+        }
+        else if (rightNode && !rightNode.isPartitioned) {
+            stepProgress.currentNode = stepProgress.currentNode.rightNode;
+            initializeQuickSortPartition(updatedArray, stepProgress.currentNode, stepProgress);
+        }
+        else if (parentNode) {
+            stepProgress.currentNode = stepProgress.currentNode.parentNode;
+            initializeQuickSortPartition(updatedArray, stepProgress.currentNode, stepProgress);
+        }
+        else {
+            // couldn't find non partitioned node which means every node has been partitioned
+            stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
+            return { updatedArray, visualizeProperty };
+        }
+    }
+    const currentNode = stepProgress.currentNode;
+
+    // colors
+    const currentPartitionBackgroundColor = "wheat";
+    const currentPartitionColor = "black";
+    // const pivotBackgroundColor = "blue";
+    // const pivotColor = "white";
+    const pivotIndexBackgroundColor = "orange";
+    const pivotIndexColor = "white";
+    const compareBackgroundColor = "var(--secondary-color)";
+    const compareColor = "var(--secondary-font-color)";
+    const swapBackgroundColor = "purple";
+    const swapColor = "white";
+
+    // show partitions
+    for (let i = currentNode.lowerIndex; i < currentNode.higherIndex; i++) {
+        visualizeProperty[updatedArray[i].key].backgroundColor = currentPartitionBackgroundColor;
+        visualizeProperty[updatedArray[i].key].color = currentPartitionColor;
+    }
+
+    // show pivot which is the last element
+    visualizeProperty[updatedArray[currentNode.higherIndex].key].backgroundColor = compareBackgroundColor;
+    visualizeProperty[updatedArray[currentNode.higherIndex].key].color = compareColor;
+
+    // show pivot index
+    visualizeProperty[updatedArray[stepProgress.pivotIndex].key].backgroundColor = pivotIndexBackgroundColor;
+    visualizeProperty[updatedArray[stepProgress.pivotIndex].key].color = pivotIndexColor;
+
+    // current node is not partitioned, do partition
+    if (stepProgress.currentIndex < currentNode.higherIndex) {
+        if (stepProgress.doSwap) {
+            visualizeProperty[updatedArray[stepProgress.currentIndex].key].backgroundColor = swapBackgroundColor;
+            visualizeProperty[updatedArray[stepProgress.currentIndex].key].color = swapColor;
+            swap(updatedArray, stepProgress.currentIndex, stepProgress.pivotIndex);
+            stepProgress.pivotIndex++;
+            stepProgress.currentIndex++;
+            stepProgress.workCount.Swap++;
+            stepProgress.doSwap = false;
+        }
+        else {
+            // compare
+            visualizeProperty[updatedArray[stepProgress.currentIndex].key].backgroundColor = compareBackgroundColor;
+            visualizeProperty[updatedArray[stepProgress.currentIndex].key].color = compareColor;
+            if (updatedArray[stepProgress.currentIndex].valueToCompare <= stepProgress.pivot) {
+                stepProgress.doSwap = true;
+            }
+            else {
+                stepProgress.currentIndex++;
+            }
+            stepProgress.workCount.Comparison++;
+        }
+    }
+    else {
+        // finished partition
+        stepProgress.workCount.Swap++;
+        swap(updatedArray, stepProgress.pivotIndex, currentNode.higherIndex);
+        const l = currentNode.lowerIndex;
+        const h = currentNode.higherIndex;
+        const p = stepProgress.pivotIndex;
+        stepProgress.currentNode.leftNode = createQuickSortNode(l, p - 1, currentNode);
+        stepProgress.currentNode.rightNode = createQuickSortNode(p + 1, h, currentNode);
+        stepProgress.currentNode.isPartitioned = true;
+    }
 
     return { updatedArray, visualizeProperty }
+}
+
+function createQuickSortNode(l, h, parent, partitioned = false, left = null, right = null) {
+    const newNode = {
+        lowerIndex: l, higherIndex: h,
+        leftNode: left, rightNode: right, parentNode: parent,
+        isPartitioned: partitioned
+    };
+
+    // check base case
+    if (newNode.lowerIndex >= newNode.higherIndex || newNode.lowerIndex < 0) {
+        newNode.isPartitioned = true;
+    }
+
+    return newNode;
+}
+
+function initializeQuickSortPartition(array, node, stepProgress) {
+    stepProgress.pivot = array[node.higherIndex].valueToCompare;
+    stepProgress.pivotIndex = node.lowerIndex;
+    stepProgress.currentIndex = node.lowerIndex;
 }
 
 function getStepSortingFunctionFromID(algorithmID) {
@@ -962,6 +1085,10 @@ function getStepSortingFunctionFromID(algorithmID) {
         case "merge-sort":
             stepSortingFunction = mergeSortStep;
             initSortingStepProgress = initMergeSortStepProgress;
+            break;
+        case "quick-sort":
+            stepSortingFunction = quickSortStep;
+            initSortingStepProgress = initQuickSortStepProgress;
             break;
     }
 
