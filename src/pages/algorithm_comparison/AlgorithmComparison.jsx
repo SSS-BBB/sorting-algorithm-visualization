@@ -239,7 +239,7 @@ function AlgorithmComparison({
 
         // start sorting
         let allDone = false;
-        const loopCountLimit = 10_000;
+        const loopCountLimit = Math.pow(getMaximumArraySize(), 3); // shouldn't take more than n^3 steps
         let loopCount = 0;
         while (!allDone && loopCount <= loopCountLimit) {
             if (isPauseRef.current) {
@@ -278,6 +278,11 @@ function AlgorithmComparison({
         // check sort after finsihed sorting
         setWorkingOn(null);
         handleCheckSort();
+    }
+
+    function getMaximumArraySize() {
+        const arraySizeList = compareInfoList.map(element => element.arrayInfo.normalizedArray.length);
+        return Math.max(...arraySizeList);
     }
 
     // handle functions
@@ -395,14 +400,12 @@ function AlgorithmComparison({
         }
         setCompareInfoList(initCompareInfoList);
 
-        const loopCountLimit = 10_000;
+        const loopCountLimit = Math.pow(getMaximumArraySize(), 2);
         let loopCount = 0;
-
-        const delay = 150;
         const finsihedDelay = 400;
 
         while (!allDone && loopCount <= loopCountLimit) {
-            await delayTime(delay);
+            await delayTime(sortingDelay);
             const updatedCompareInfoList = [...compareInfoList];
             for (const selectedIndex of selectedAlgoIndexes.current) {
                 if (selectedIndex < 0 || selectedIndex >= updatedCompareInfoList.length) {

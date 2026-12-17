@@ -279,6 +279,61 @@ function mergeTwoArray(leftArray, rightArray, workCount) {
     return sortedArray;
 }
 
+// Quick sort
+function instantQuickSort(normalizedArray) {
+    // merge sorted sublist
+    const sortedArray = [...normalizedArray];
+
+    // work count
+    const workCount = {
+        Comparison: 0,
+        Swap: 0
+    }
+
+    const startTime = Date.now();
+    quickSortRecursive(sortedArray, 0, sortedArray.length - 1, workCount);
+    const endTime = Date.now();
+    const elapsedTime = endTime - startTime;
+    calculateTotalWork(workCount);
+    return { sortedArray, workCount, elapsedTime };
+}
+
+function quickSortRecursive(array, lowerBound, higherBound, workCount) {
+    if (lowerBound >= higherBound || lowerBound < 0) {
+        return;
+    }
+
+    // get pivot index after partition
+    const pivotIndex = partition(array, lowerBound, higherBound, workCount);
+
+    quickSortRecursive(array, lowerBound, pivotIndex - 1, workCount);
+    quickSortRecursive(array, pivotIndex + 1, higherBound, workCount);
+}
+
+function partition(array, lowerBound, higherBound, workCount) {
+    // divide arrays into two sub list
+    // the first sub list is the list that all elements are less than or equal to pivot
+    // the second is the list that all elements are greater than pivot
+    const pivot = array[higherBound].valueToCompare; // choose last element to be the pivot
+
+    let pivotIndex = lowerBound;
+
+    // first element to 1 element before the last element
+    for (let i = lowerBound; i < higherBound; i++) {
+        workCount.Comparison++;
+        if (array[i].valueToCompare <= pivot) {
+            // make sure that all elements before pivot index are less than or equal to pivot
+            swap(array, pivotIndex, i);
+            pivotIndex++;
+            workCount.Swap++;
+        }
+    }
+
+    // make the pivot be at the pivot index
+    swap(array, pivotIndex, higherBound);
+    return pivotIndex;
+}
+
 function getInstantSortingFunctionFromID(algorithmID) {
     let sortingFunction = null;
     switch (algorithmID) {
@@ -293,6 +348,9 @@ function getInstantSortingFunctionFromID(algorithmID) {
             break;
         case "merge-sort":
             sortingFunction = instantMergeSort;
+            break;
+        case "quick-sort":
+            sortingFunction = instantQuickSort;
             break;
     }
 
@@ -847,6 +905,42 @@ function updateNodeToArray(node, arrayToUpdate) {
         arrayToUpdate[i] = node.array[j];
         j++;
     }
+}
+
+function initQuickSortStepProgress() {
+    return {
+        startTime: Date.now(),
+        currentIndex: 0,
+        sortingFinished: false,
+        workCount: {
+            Comparison: 0,
+            Write: 0
+        }
+    };
+}
+
+function quickSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
+
+    // check
+    if (!stepProgress) {
+        console.log("Unable to proceed quick sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.sortingFinished) {
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (stepProgress.currentIndex < 0 || stepProgress.currentIndex > normalizedArray.length - 1) {
+        console.log("Current index is out of array's bound. Unable to proceed quick sort step.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    
+
+    return { updatedArray, visualizeProperty }
 }
 
 function getStepSortingFunctionFromID(algorithmID) {

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import { getInstantSortingFunctionFromID, getStepSortingFunctionFromID, initCheckStepProgress, checkSortStep } from "../../logics/SortingFunctions.js";
 import { delayTime } from "../../logics/Utils.js";
@@ -53,7 +53,7 @@ function SingleVisualization({
     }
 
     // check sorting
-    async function startCheckSorting(arrayToCheck, delay = 150, finsihedDelay = 500) {
+    async function startCheckSorting(arrayToCheck, finsihedDelay = 500) {
         if (!initCheckStepProgress || !checkSortStep) {
             console.error("Missing functions. Unable to start check sorting.");
             return;
@@ -65,7 +65,7 @@ function SingleVisualization({
         const stepProgress = initCheckStepProgress(arrayToCheck);
         setVisualizeProperty(stepProgress.visualizeProperty);
         while (!checkDone) {
-            await delayTime(delay);
+            await delayTime(sortingDelay);
             checkDone = checkSortStep(arrayToCheck, stepProgress);
             setVisualizeProperty(stepProgress.visualizeProperty);
         }
