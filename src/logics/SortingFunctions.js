@@ -279,9 +279,81 @@ function mergeTwoArray(leftArray, rightArray, workCount) {
     return sortedArray;
 }
 
+// Heap sort
+function getHeapLeftChildIndex(index) {
+    return 2 * index + 1;
+}
+
+function getHeapRightChildIndex(index) {
+    return 2 * index + 2;
+}
+
+function getHeapParentIndex(index) {
+    return Math.floor((index - 1) / 2);
+}
+
+function instantHeapsort(normalizedArray) {
+    const sortedArray = [...normalizedArray];
+
+    // work count
+    const workCount = {
+        Comparison: 0,
+        Swap: 0
+    }
+
+    const startTime = Date.now();
+    const length = sortedArray.length;
+
+    // to create the heap start from the parent of the last element
+    let startIndex = Math.floor(length / 2);
+    let endIndex = length; // array is sorted from end index to the end of the array
+
+    while (endIndex > 1) {
+        if (startIndex > 0) {
+            // create a heap from the array
+            startIndex--;
+        }
+        else {
+            // damage the heap
+            endIndex--;
+            swap(sortedArray, 0, endIndex);
+            workCount.Swap++;
+        }
+        // sift down
+        let rootIndex = startIndex;
+        while (getHeapLeftChildIndex(rootIndex) < endIndex) {
+            const leftIndex = getHeapLeftChildIndex(rootIndex);
+            const rightIndex = getHeapRightChildIndex(rootIndex);
+            let childMaxIndex = leftIndex;
+            // get maximum of two children
+            workCount.Comparison++;
+            if (rightIndex < endIndex &&
+                sortedArray[rightIndex].valueToCompare > sortedArray[childMaxIndex].valueToCompare) {
+                childMaxIndex = rightIndex;
+            }
+
+            // check with root
+            workCount.Comparison++;
+            if (sortedArray[childMaxIndex].valueToCompare > sortedArray[rootIndex].valueToCompare) {
+                swap(sortedArray, rootIndex, childMaxIndex);
+                workCount.Swap++;
+                rootIndex = childMaxIndex;
+            }
+            else {
+                // don't need to go further down, assuming that the other parts of the array is already a heap.
+                break;
+            }
+        }
+    }
+
+    const endTime = Date.now();
+    const elapsedTime = endTime - startTime;
+    calculateTotalWork(workCount);
+    return { sortedArray, workCount, elapsedTime };
+}
+
 // Quick sort
 function instantQuickSort(normalizedArray) {
-    // merge sorted sublist
     const sortedArray = [...normalizedArray];
 
     // work count
@@ -349,6 +421,9 @@ function getInstantSortingFunctionFromID(algorithmID) {
             break;
         case "merge-sort":
             sortingFunction = instantMergeSort;
+            break;
+        case "heap-sort":
+            sortingFunction = instantHeapsort;
             break;
         case "quick-sort":
             sortingFunction = instantQuickSort;
