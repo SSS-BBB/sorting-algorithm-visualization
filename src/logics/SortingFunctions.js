@@ -326,10 +326,11 @@ function instantHeapsort(normalizedArray) {
             const rightIndex = getHeapRightChildIndex(rootIndex);
             let childMaxIndex = leftIndex;
             // get maximum of two children
-            workCount.Comparison++;
-            if (rightIndex < endIndex &&
-                sortedArray[rightIndex].valueToCompare > sortedArray[childMaxIndex].valueToCompare) {
-                childMaxIndex = rightIndex;
+            if (rightIndex < endIndex) {
+                workCount.Comparison++;
+                if (sortedArray[rightIndex].valueToCompare > sortedArray[childMaxIndex].valueToCompare) {
+                    childMaxIndex = rightIndex;
+                }
             }
 
             // check with root
@@ -983,6 +984,176 @@ function updateNodeToArray(node, arrayToUpdate) {
     }
 }
 
+function initHeapSortStepProgress() {
+    return {
+        startTime: Date.now(),
+        startIndex: 0,
+        endIndex: 0,
+        rootIndex: 0,
+        maxChildIndex: 0,
+        isInitialized: false,
+        currentStep: "start_heapify",
+        workCount: {
+            Comparison: 0,
+            Swap: 0
+        }
+    };
+}
+
+function heapSortStep(normalizedArray, stepProgress) {
+    const updatedArray = [...normalizedArray];
+    const visualizeProperty = initVisualizeProperty(updatedArray);
+    const length = updatedArray.length;
+
+    // check
+    if (!stepProgress) {
+        console.log("Unable to proceed heap sort step without step progress.");
+        return { updatedArray, visualizeProperty };
+    }
+
+    if (!stepProgress.isInitialized) {
+        // initialize step progress
+        stepProgress.startIndex = Math.floor(length / 2);
+        stepProgress.endIndex = length;
+        stepProgress.isInitialized = true;
+    }
+
+    // colors
+    const rootBackgroundColor = "blue";
+    const rootColor = "white";
+    const compareBackgroundColor = "var(--secondary-color)";
+    const compareColor = "var(--secondary-font-color)";
+    const swapBackgroundColor = "purple";
+    const swapColor = "white";
+    const extractedBackgroundColor = "greenyellow";
+    const extractedColor = "black";
+
+    // visualize extracted heap
+    for (let i = stepProgress.endIndex; i < length; i++) {
+        visualizeProperty[updatedArray[i].key].backgroundColor = extractedBackgroundColor;
+        visualizeProperty[updatedArray[i].key].color = extractedColor;
+    }
+
+    let nextStep;
+    if (stepProgress.currentStep === "start_heapify") {
+        stepProgress.startIndex = stepProgress.startIndex - 1;
+        stepProgress.rootIndex = stepProgress.startIndex;
+        stepProgress.currentStep = "start_siftdown";
+    }
+
+    if (stepProgress.currentStep === "heap_extraction") {
+        stepProgress.endIndex = stepProgress.endIndex - 1;
+        if (stepProgress.endIndex <= 0) {
+            // finished sorting
+            stepProgress.sortingFinished = true;
+            const totalWork = getTotalWorkCount(stepProgress.workCount);
+            updateWorkCount(stepProgress, "Total", totalWork);
+            return { updatedArray, visualizeProperty };
+        }
+
+        stepProgress.currentStep = "swap_root_end";
+    }
+
+    if (stepProgress.currentStep === "start_siftdown") {
+        stepProgress.maxChildIndex = getHeapLeftChildIndex(stepProgress.rootIndex);
+        if (stepProgress.maxChildIndex < stepProgress.endIndex) {
+            stepProgress.currentStep = "compare_children";
+        }
+        else {
+            nextStep = finishSiftDown(stepProgress);
+        }
+    }
+
+    // visualize root
+    visualizeProperty[updatedArray[stepProgress.rootIndex].key].backgroundColor = rootBackgroundColor;
+    visualizeProperty[updatedArray[stepProgress.rootIndex].key].color = rootColor;
+
+    // sift down
+    if (stepProgress.currentStep === "compare_children") {
+        const leftIndex = stepProgress.maxChildIndex;
+        const rightIndex = stepProgress.maxChildIndex + 1;
+        if (rightIndex < stepProgress.endIndex) {
+            // compare left and right to get max child index
+            visualizeProperty[updatedArray[leftIndex].key].backgroundColor = compareBackgroundColor;
+            visualizeProperty[updatedArray[leftIndex].key].color = compareColor;
+            visualizeProperty[updatedArray[rightIndex].key].backgroundColor = compareBackgroundColor;
+            visualizeProperty[updatedArray[rightIndex].key].color = compareColor;
+            stepProgress.workCount.Comparison++;
+            if (updatedArray[leftIndex].valueToCompare < updatedArray[rightIndex].valueToCompare) {
+                stepProgress.maxChildIndex = rightIndex;
+            }
+            nextStep = "compare_root";
+        }
+        else {
+            stepProgress.currentStep = "compare_root";
+        }
+    }
+
+    if (stepProgress.currentStep === "compare_root") {
+        const rootIndex = stepProgress.rootIndex;
+        const childIndex = stepProgress.maxChildIndex;
+        visualizeProperty[updatedArray[rootIndex].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[rootIndex].key].color = compareColor;
+        visualizeProperty[updatedArray[childIndex].key].backgroundColor = compareBackgroundColor;
+        visualizeProperty[updatedArray[childIndex].key].color = compareColor;
+        stepProgress.workCount.Comparison++;
+        if (updatedArray[rootIndex].valueToCompare < updatedArray[childIndex].valueToCompare) {
+            nextStep = "swap_root_child";
+        }
+        else {
+            nextStep = finishSiftDown(stepProgress);
+        }
+    }
+
+    if (stepProgress.currentStep === "swap_root_child") {
+        const rootIndex = stepProgress.rootIndex;
+        const childIndex = stepProgress.maxChildIndex;
+        visualizeProperty[updatedArray[rootIndex].key].backgroundColor = swapBackgroundColor;
+        visualizeProperty[updatedArray[rootIndex].key].color = swapColor;
+        visualizeProperty[updatedArray[childIndex].key].backgroundColor = swapBackgroundColor;
+        visualizeProperty[updatedArray[childIndex].key].color = swapColor;
+        stepProgress.workCount.Swap++;
+
+        swap(updatedArray, rootIndex, childIndex);
+        stepProgress.rootIndex = childIndex;
+        if (getHeapLeftChildIndex(stepProgress.rootIndex) < stepProgress.endIndex) {
+            nextStep = "start_siftdown";
+        }
+        else {
+            nextStep = finishSiftDown(stepProgress);
+        }
+    }
+
+    if (stepProgress.currentStep === "swap_root_end") {
+        const endIndex = stepProgress.endIndex;
+        visualizeProperty[updatedArray[0].key].backgroundColor = swapBackgroundColor;
+        visualizeProperty[updatedArray[0].key].color = swapColor;
+        visualizeProperty[updatedArray[endIndex].key].backgroundColor = swapBackgroundColor;
+        visualizeProperty[updatedArray[endIndex].key].color = swapColor;
+        stepProgress.workCount.Swap++;
+
+        swap(updatedArray, 0, endIndex);
+        stepProgress.rootIndex = stepProgress.startIndex;
+        nextStep = "start_siftdown";
+    }
+
+    // go to next step when finish all current steps
+    if (nextStep) {
+        stepProgress.currentStep = nextStep;
+    }
+
+    return { updatedArray, visualizeProperty };
+}
+
+function finishSiftDown(stepProgress) {
+    // return next step
+    if (stepProgress.startIndex > 0) {
+        return "start_heapify";
+    }
+
+    return "heap_extraction";
+}
+
 function initQuickSortStepProgress() {
     return {
         startTime: Date.now(),
@@ -1160,6 +1331,10 @@ function getStepSortingFunctionFromID(algorithmID) {
         case "merge-sort":
             stepSortingFunction = mergeSortStep;
             initSortingStepProgress = initMergeSortStepProgress;
+            break;
+        case "heap-sort":
+            stepSortingFunction = heapSortStep;
+            initSortingStepProgress = initHeapSortStepProgress;
             break;
         case "quick-sort":
             stepSortingFunction = quickSortStep;
