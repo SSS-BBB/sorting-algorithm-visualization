@@ -288,10 +288,6 @@ function getHeapRightChildIndex(index) {
     return 2 * index + 2;
 }
 
-function getHeapParentIndex(index) {
-    return Math.floor((index - 1) / 2);
-}
-
 function instantHeapsort(normalizedArray) {
     const sortedArray = [...normalizedArray];
 

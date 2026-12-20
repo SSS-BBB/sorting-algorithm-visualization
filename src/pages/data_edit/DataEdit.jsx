@@ -3,6 +3,23 @@ import ArrayBar from "../components/array_bar/ArrayBar.jsx";
 import { getRandomizedArrayInfo, roundToDecimal } from "../../logics/Utils.js";
 import "./DataEdit.css";
 
+// constraints
+const maxSize = 120;
+const maxSizeToShow = 20; // when show number or index
+const maxValue = 9999;
+
+function checkSizeConstraint(size, show) {
+    if (size > maxSize) {
+        return false;
+    }
+
+    if (show && size > maxSizeToShow) {
+        return false;
+    }
+
+    return true;
+}
+
 function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
 
     const [arrayInfo, setArrayInfo] = useState(arrayInfoToEdit);
@@ -18,6 +35,10 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
             return;
         }
 
+        if (newElementValue > maxValue) {
+            return;
+        }
+
         setArrayInfo({
             ...arrayInfo,
             normalizedArray: arrayInfo.normalizedArray.map((element, i) =>
@@ -29,6 +50,10 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
     }
 
     function handleElementAdd() {
+        if (!checkSizeConstraint(arrayInfo.normalizedArray.length + 1, arrayInfo.showNumber || arrayInfo.showIndex)) {
+            return;
+        }
+
         const newKey = arrayInfo.highestKey + 1;
 
         const valueToAdd = 10;
@@ -42,11 +67,21 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
 
     function handleShowNumberStatusChanged(event) {
         const status = event.target.checked;
+
+        if (!checkSizeConstraint(arrayInfo.normalizedArray.length, status)) {
+            return;
+        }
+
         setArrayInfo({ ...arrayInfo, showNumber: status });
     }
 
     function handleShowIndexStatusChanged(event) {
         const status = event.target.checked;
+
+        if (!checkSizeConstraint(arrayInfo.normalizedArray.length, status)) {
+            return;
+        }
+
         setArrayInfo({ ...arrayInfo, showIndex: status });
     }
 
@@ -73,8 +108,16 @@ function DataEdit({ arrayInfoToEdit, onDataEditSave }) {
             return;
         }
 
+        if (toGenerateMin > maxValue || toGenerateMax > maxValue) {
+            return;
+        }
+
         if (toGenerateDecimalDigit < 0 || toGenerateDecimalDigit > 2) {
             // TODO: (Optional) tell user that decimal digits cannot be less than 0 or equals to 2
+            return;
+        }
+
+        if (!checkSizeConstraint(toGenerateSize, arrayInfo.showNumber || arrayInfo.showIndex)) {
             return;
         }
 

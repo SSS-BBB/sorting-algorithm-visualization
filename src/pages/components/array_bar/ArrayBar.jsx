@@ -34,14 +34,6 @@ function ArrayBar({ arrayInfo,
         return { minVal: minValue, maxVal: maxValue }
     }
 
-    function printMap(map) {
-        for (const [key, value] of map.entries()) {
-            console.log(`${key}: ${value}`);
-        }
-    }
-
-
-
     const maximumHeight = 100; // %
 
     const { maxVal } = getMinMaxValue();
